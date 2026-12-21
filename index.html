@@ -319,7 +319,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   <div class="pnl">
     <h3 id="tAgendas">Agenda's beheren</h3>
     <form id="fCode" autocomplete="off">
-      <div class="hulp">Vul de beheercode in om agenda's toe te voegen of te verwijderen. De code wordt niet bewaard.</div>
+      <div class="hulp">Vul de beheercode in om agenda's toe te voegen, te wijzigen of te verwijderen. De code wordt niet bewaard.</div>
       <label for="bCode">Beheercode</label>
       <input type="password" id="bCode" autocapitalize="off" spellcheck="false" autocomplete="off">
       <div class="fout" id="bFout"></div>
@@ -340,6 +340,13 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
       <label>Voor wie</label><div class="keus" id="kBrWie"></div>
       <div class="fout" id="brFout"></div>
       <div class="acties"><button class="btn2" type="button" id="brTerug">Terug</button><button class="btn" type="submit">Toevoegen</button></div>
+    </form>
+    <form id="fWijzig" autocomplete="off" hidden>
+      <label for="wNaam">Naam op het scherm</label>
+      <input type="text" id="wNaam" maxlength="60" required>
+      <label>Kleur van het bolletje bij de afspraken</label><div class="keus" id="kKleur"></div>
+      <div class="fout" id="wFout"></div>
+      <div class="acties"><button class="btn2" type="button" id="wTerug">Terug</button><button class="btn" type="submit">Opslaan</button></div>
     </form>
   </div>
 </div>
@@ -513,7 +520,7 @@ function vanSchool(a){ return a.bron_type === 'school_ical' || a.bron_type === '
 function rijAfspraak(a){
   var s = ts(a.start), k = kindVan(a.kind_id);
   var t = a.hele_dag ? '<div class="t hd">hele dag</div>' : '<div class="t">' + tijd(s) + '</div>';
-  var bron = vanSchool(a) ? '<span class="pil p-parro">' + esc(a.bron || SCHOOL) + '</span>' : '<span>' + esc(a.bron || '') + '</span>';
+  var bron = vanSchool(a) ? '<span class="pil p-parro">' + bolletje(a.bron_kleur) + esc(a.bron || SCHOOL) + '</span>' : '<span>' + bolletje(a.bron_kleur) + esc(a.bron || '') + '</span>';
   var extra = (a.locatie ? '<span>' + esc(a.locatie) + '</span>' : '') + (a.beschrijving ? '<span class="pil p-overig">Notitie</span>' : '');
   return '<button type="button" class="it afspr" data-afspraak="' + esc(a.id) + '">' + t + '<div class="b"><div class="ti">' + esc(a.titel) + '</div><div class="sub">' + kindLabel(k) + bron + extra + '</div></div></button>';
 }
@@ -645,17 +652,31 @@ function beheer(naam, args){
   args.p_token = koppeling.token; args.p_code = beheerCode;
   return rpc(naam, args).then(function(j){ if (j && j.fout) throw new Error(j.fout); return j; });
 }
-function toonBeheer(deel){ $('fCode').hidden = deel !== 'code'; $('bLijstBlok').hidden = deel !== 'lijst'; $('fBron').hidden = deel !== 'bron'; }
+var bronLijst = [], wijzigBron = null, wijzigKleur = '';
+var KLEUREN = [['', 'Geen'], ['#3A86C8', 'Blauw'], ['#2A9D8F', 'Groen'], ['#E9C46A', 'Geel'], ['#F4A261', 'Oranje'], ['#E76F51', 'Rood'], ['#D46A9A', 'Roze'], ['#8E6BBF', 'Paars'], ['#6B7B83', 'Grijs']];
+function bolletje(kleur){ return /^#[0-9A-Fa-f]{6}$/.test(kleur || '') ? '<i class="dot" style="background:' + kleur + '"></i>' : ''; }
+function toonBeheer(deel){ $('fCode').hidden = deel !== 'code'; $('bLijstBlok').hidden = deel !== 'lijst'; $('fBron').hidden = deel !== 'bron'; $('fWijzig').hidden = deel !== 'wijzig'; }
+function tekenKleuren(){
+  $('kKleur').innerHTML = KLEUREN.map(function(k){ return '<button type="button" data-kleur="' + k[0] + '" class="' + (wijzigKleur === k[0] ? 'aan' : '') + '">' + bolletje(k[0]) + k[1] + '</button>'; }).join('');
+}
+function openWijzig(id){
+  wijzigBron = bronLijst.filter(function(b){ return b.id === id; })[0] || null; if (!wijzigBron) return;
+  wijzigKleur = (wijzigBron.kleur || '').toUpperCase();
+  $('wNaam').value = wijzigBron.naam; $('wFout').textContent = '';
+  tekenKleuren(); toonBeheer('wijzig'); setTimeout(function(){ $('wNaam').focus(); }, 50);
+}
 function tekenBronnen(lijst){
+  bronLijst = lijst;
   $('bLijst').innerHTML = lijst.length ? lijst.map(function(b){
     var k = kindVan(b.kind_id), eigen = b.type === 'lokaal';
     var stand = eigen ? 'Afspraken die je op het scherm toevoegt'
       : b.fout ? 'Lukt niet: ' + b.fout
       : b.laatst_gelukt ? 'Bijgewerkt ' + DAGEN[ts(b.laatst_gelukt).getDay()] + ' ' + tijd(ts(b.laatst_gelukt)) + ' · ' + b.aantal + (b.aantal === 1 ? ' afspraak' : ' afspraken')
       : 'Wordt opgehaald…';
-    return '<div class="dagrij"><div class="dn">' + esc(b.naam) + ' <span class="pil p-overig">' + esc(BRONSOORT[b.type] || b.type) + '</span>' + (k ? ' ' + kindLabel(k) : '') +
+    return '<div class="dagrij"><div class="dn">' + bolletje(b.kleur) + esc(b.naam) + ' <span class="pil p-overig">' + esc(BRONSOORT[b.type] || b.type) + '</span>' + (k ? ' ' + kindLabel(k) : '') +
       '<small' + (b.fout ? '' : ' style="color:var(--gedempt)"') + '>' + esc(stand) + '</small></div>' +
-      (eigen ? '' : '<button type="button" class="btn-rood" style="margin:0 0 0 8px" data-weg="' + esc(b.id) + '">Verwijderen</button>') + '</div>';
+      '<button type="button" class="btn2" style="margin:0 0 0 8px;flex:none" data-wijzig="' + esc(b.id) + '">Wijzigen</button>' +
+      (eigen ? '' : '<button type="button" class="btn-rood" style="margin:0 0 0 8px;flex:none" data-weg="' + esc(b.id) + '">Verwijderen</button>') + '</div>';
   }).join('') : '<div class="leeg">Nog geen agenda\'s.</div>';
 }
 function laadBronnen(){
@@ -707,8 +728,23 @@ $('fBron').onsubmit = function(e){
     .then(function(){ $('brUrl').value = ''; $('bLijstFout').textContent = ''; return laadBronnen(); })
     .catch(function(err){ $('brFout').textContent = err.message; });
 };
+$('wTerug').onclick = function(){ toonBeheer('lijst'); };
+$('kKleur').onclick = function(e){
+  var b = e.target; while (b && b !== this && !(b.hasAttribute && b.hasAttribute('data-kleur'))) b = b.parentNode;
+  if (!b || b === this) return;
+  wijzigKleur = b.getAttribute('data-kleur'); tekenKleuren();
+};
+$('fWijzig').onsubmit = function(e){
+  e.preventDefault(); if (!wijzigBron) return;
+  $('wFout').textContent = 'Opslaan…';
+  beheer('scherm_beheer_bron_wijzigen', {p_bron: wijzigBron.id, p_naam: $('wNaam').value, p_kleur: wijzigKleur || null})
+    .then(function(){ $('bLijstFout').textContent = ''; return laadBronnen(); })
+    .catch(function(err){ $('wFout').textContent = err.message; });
+};
 $('bLijst').onclick = function(e){
-  var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-weg')) return;
+  var b = e.target; if (!b.getAttribute) return;
+  if (b.hasAttribute('data-wijzig')){ openWijzig(b.getAttribute('data-wijzig')); return; }
+  if (!b.hasAttribute('data-weg')) return;
   if (!b.hasAttribute('data-zeker')){ b.setAttribute('data-zeker', '1'); b.textContent = 'Zeker weten?'; return; }
   $('bLijstFout').textContent = '';
   beheer('scherm_beheer_bron_verwijderen', {p_bron: b.getAttribute('data-weg')})
