@@ -403,6 +403,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <input type="text" id="aLocatie" maxlength="300">
     <label for="aNotitie">Notitie <span style="color:var(--gedempt)">(optioneel)</span></label>
     <textarea id="aNotitie" maxlength="2000"></textarea>
+    <div id="aBelangBlok"><label>Belangrijk <span style="color:var(--gedempt)">(knippert rood tot de afspraak voorbij is)</span></label><div class="keus" id="kABelang"></div></div>
     <div class="fout" id="aFout"></div>
     <div class="acties"><button class="btn2" type="button" id="aAnnuleer">Annuleren</button><button class="btn" type="submit">In agenda zetten</button></div>
   </form>
@@ -1292,7 +1293,8 @@ function openAfspraak(voor){
   var ags = data.agendas || [];
   var std = ags.filter(function(a){ return a.standaard; })[0] || ags[0];
   var vd = voor && voor.datum, wn = !vd || vd === sleutel(vandaag()) ? 'vandaag' : vd === sleutel(plusDagen(vandaag(), 1)) ? 'morgen' : 'datum';
-  aKeuze = {agenda: std ? std.id : null, wanneer: wn, tijd: voor && vd && !voor.tijd ? 'dag' : 'tijd'};
+  aKeuze = {agenda: std ? std.id : null, wanneer: wn, tijd: voor && vd && !voor.tijd ? 'dag' : 'tijd', belang: 'nee'};
+  aKnoppen('kABelang', [['nee', 'Normaal'], ['ja', 'Belangrijk']], 'belang');
   aKnoppen('kAgenda', ags.map(function(a){ return [a.id, a.naam]; }), 'agenda');
   aKnoppen('kAWanneer', [['vandaag', 'Vandaag'], ['morgen', 'Morgen'], ['datum', 'Kies datum']], 'wanneer');
   aKnoppen('kATijd', [['tijd', 'Van – tot'], ['dag', 'Hele dag']], 'tijd');
@@ -1318,15 +1320,16 @@ $('fAfspraak').onsubmit = function(e){
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datum || '')){ $('aFout').textContent = 'Kies een datum.'; return; }
   var heleDag = aKeuze.tijd === 'dag', van = heleDag ? null : $('aVan').value, tot = heleDag ? null : ($('aTot').value || null);
   if (!heleDag && !/^\d{2}:\d{2}/.test(van || '')){ $('aFout').textContent = 'Vul een begintijd in.'; return; }
-  var locatie = $('aLocatie').value, notitie = $('aNotitie').value;
+  var locatie = $('aLocatie').value, notitie = $('aNotitie').value, aBelang = mod('belangrijk') && aKeuze.belang === 'ja';
   if (demo){
     var d = vanSleutel(datum), s = new Date(d), en;
     if (heleDag){ en = plusDagen(d, 1); } else { s.setHours(+van.slice(0, 2), +van.slice(3, 5)); en = new Date(s.getTime() + 3600000); if (tot){ en = new Date(d); en.setHours(+tot.slice(0, 2), +tot.slice(3, 5)); if (en <= s) en = new Date(s.getTime() + 3600000); } }
     var ag = (data.agendas || []).filter(function(a){ return a.id === aKeuze.agenda; })[0];
-    data.afspraken.push({id: 'na' + Date.now(), titel: titel, start: s.toISOString(), eind: en.toISOString(), hele_dag: heleDag, locatie: locatie || null, beschrijving: notitie || null, bron: ag ? ag.naam : 'Agenda', bron_type: 'lokaal'});
+    data.afspraken.push({id: 'na' + Date.now(), titel: titel, start: s.toISOString(), eind: en.toISOString(), hele_dag: heleDag, locatie: locatie || null, beschrijving: notitie || null, bron: ag ? ag.naam : 'Agenda', bron_type: 'lokaal', belangrijk: aBelang});
     sluit('ovAfspraak'); teken(); return;
   }
   rpc('scherm_afspraak_toevoegen', {p_token: koppeling.token, p_bron: aKeuze.agenda, p_titel: titel, p_datum: datum, p_van: van, p_tot: tot, p_locatie: locatie || null, p_notitie: notitie || null})
+    .then(function(id){ return aBelang && id ? rpc('scherm_belangrijk_zetten', {p_token: koppeling.token, p_soort: 'afspraak', p_id: id, p_aan: true}) : null; })
     .then(function(){ sluit('ovAfspraak'); return laad(); })
     .then(function(){ melding('Afspraak opgeslagen.'); })
     .catch(function(err){ $('aFout').textContent = 'Opslaan mislukt: ' + err.message; });
@@ -1431,6 +1434,7 @@ function pasModulesToe(){
   $('bar').hidden = !mod('weergaven');
   $('nTijdBlok').hidden = !mod('taaktijd');
   $('nBelangBlok').hidden = !mod('belangrijk');
+  $('aBelangBlok').hidden = !mod('belangrijk');
   $('dBelang').hidden = !mod('belangrijk');
   $('kAgendaBlok').hidden = !mod('agendas');
   $('kTelBlok').hidden = !mod('telefoon');
