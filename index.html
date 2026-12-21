@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="MijnGezin">
+<meta name="theme-color" content="#1E3944">
+<meta name="robots" content="noindex, nofollow">
+<title>MijnGezin wandscherm</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig gezinsbord aan de muur, leesbaar van een paar meter, zacht voor de ogen.
+   IDEA: het magneetbord in de gang – dagen naast elkaar, afvinken – achter glas.
+   PICTURE: de dagkolommen zelf, als melkglas op de donkerblauwe ondergrond; grote tijden, ronde vinkvakken.
+   COLOUR and TYPE: glasstijl Mijn-familie (19 dec 2026): #264653 / #2A9D8F / #E9C46A / #F4A261 / #E76F51, Figtree, gewone letters.
+   LAYOUT: >1100 px losse glazen zijbalk; t/m 1100 px bovenbalk met uitschuifmenu (iPad 9e gen.: 1080×810 liggend = 3 kolommen,
+   810×1080 staand = 2+1); t/m 700 px alles onder elkaar. Geen flex-gap, geen ?. of ??, geen <dialog> (oudere Safari). */
+:root{
+  --tekst:#1F333C;--gedempt:#44565D;--creme:#FBF6EA;--licht-gedempt:#C8D7DB;
+  --geel:#E9C46A;--groen:#2A9D8F;--oranje:#F4A261;--koraal:#E76F51;--link:#16594F;--diep:#264653;
+  --rand-donker:rgba(255,255,255,.24);--rand-melk:rgba(255,255,255,.65);
+  --glas-donker:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 42%,rgba(255,255,255,0)),rgba(30,57,68,.48);
+  --glas-melk:linear-gradient(155deg,rgba(255,253,246,.62),rgba(255,253,246,0) 46%),rgba(252,245,229,.76);
+  --glas-geel:linear-gradient(155deg,rgba(255,250,232,.55),rgba(255,250,232,0) 46%),rgba(241,211,134,.93);
+  --glas-in-glas:rgba(255,255,255,.48);
+  --schaduw:0 18px 44px rgba(8,24,30,.26);
+  --r:28px;
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--tekst);font:16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(120% 80% at 100% 0%,rgba(42,157,143,.55),rgba(42,157,143,0) 55%),
+             radial-gradient(90% 70% at 0% 100%,rgba(42,157,143,.32),rgba(42,157,143,0) 55%),
+             linear-gradient(160deg,#2C5362,#1E3944) #24434F;
+  min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:2px solid var(--groen);outline-offset:2px}
+.lbl{font-weight:600;font-size:14px}
+
+/* Glas */
+.glas-donker{background:var(--glas-donker);border:1px solid var(--rand-donker);color:var(--creme);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),var(--schaduw)}
+.glas-melk{background:var(--glas-melk);border:1px solid var(--rand-melk);color:var(--tekst);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),var(--schaduw)}
+
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);height:100vh;padding:16px 16px 16px 0}
+
+/* Zijbalk (losse glasstrook) */
+.side{margin:0 0 0 16px;border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column;overflow:auto;position:relative}
+.merk .label{font-size:14px;color:var(--licht-gedempt);font-weight:500}
+.wm{font-size:30px;letter-spacing:-.025em;line-height:1.05;color:var(--creme);margin-top:2px;font-weight:400}
+.wm b{font-weight:700}
+.klok{font-weight:600;font-size:74px;line-height:1;letter-spacing:-.02em;color:var(--creme);margin-top:30px;font-variant-numeric:tabular-nums}
+.datum{font-size:19px;color:var(--licht-gedempt);margin-top:6px}
+.side-extra{flex:1;display:flex;flex-direction:column}
+.wk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:15px 16px;margin-top:26px}
+.wk .lbl{color:var(--licht-gedempt)}
+.wk p{margin:6px 0 0;color:var(--creme);font-size:18px;line-height:1.3;font-weight:600}
+.wk small{display:block;color:var(--licht-gedempt);font-size:14px;margin-top:4px}
+.dgn{display:flex;margin-top:10px}
+.dg{flex:1;margin-right:3px;padding:5px 0;border-radius:9px;text-align:center;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.22);color:var(--licht-gedempt)}
+.dg.ja{background:var(--groen);border-color:var(--groen);color:var(--creme)}
+.dg.avond{background:linear-gradient(135deg,rgba(42,157,143,0) 50%,var(--groen) 50%);color:var(--creme)}
+.dg.ruil{box-shadow:0 0 0 2px var(--geel)}
+.wk .gear{margin-top:12px}
+.dagrij{display:flex;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid rgba(31,51,60,.1)}
+.dagrij .dn{flex:1;font-weight:600;min-width:150px}
+.dagrij .dn small{display:block;font-weight:500;color:#8A2D17;font-size:13px}
+.dagrij .keus button{margin:0 0 0 6px;min-height:40px;padding:0 12px}
+.kids{margin-top:18px}
+.kid{display:inline-block;margin:0 8px 8px 0;padding:6px 12px 6px 9px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:var(--creme);font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.meta{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:18px;font-size:13px;color:var(--licht-gedempt)}
+.side-knoppen .btn{width:100%;margin-top:18px}
+.side-knoppen .btn-donker{width:100%;margin-top:10px}
+.hamburger{display:none}
+
+/* Knoppen */
+.btn{min-height:48px;border-radius:999px;border:0;background:linear-gradient(180deg,#EC8267,#E76F51);color:#2A110A;font-weight:700;padding:0 22px;font-size:17px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(118,40,20,.25)}
+.btn-donker{min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:var(--creme);font-weight:600;padding:0 18px;font-size:16px}
+.btn2{min-height:44px;border-radius:999px;border:1px solid rgba(31,51,60,.16);background:rgba(255,255,255,.55);padding:0 18px;font-weight:600;color:var(--tekst)}
+.btn-rood{min-height:44px;border-radius:999px;border:1px solid rgba(231,111,81,.45);background:rgba(231,111,81,.16);color:#8A2D17;padding:0 18px;font-weight:600;margin-right:auto}
+.gear{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:var(--creme);padding:0 16px;font-size:14px;font-weight:600}
+
+/* Werkruimte */
+.main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 0 0 16px;height:calc(100vh - 32px);overflow:hidden}
+.melding{border-radius:18px;padding:11px 16px;margin-bottom:14px;font-size:15px}
+.voorstel{background:var(--glas-geel);border:1px solid rgba(255,255,255,.6);color:var(--tekst);border-radius:var(--r);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--schaduw)}
+.voorstel .lbl{color:#5A4410}
+.voorstel .tx{flex:1;margin-right:16px}
+.voorstel .tx div{font-size:19px;font-weight:600;margin-top:2px}
+.voorstel .tx small{color:#5A4410;font-size:14px}
+.voorstel button{margin-left:10px}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);grid-gap:16px;min-height:0}
+.col{border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.col h2{margin:0;padding:18px 20px 10px;font-size:26px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
+.col h2 small{display:block;font-size:15px;color:var(--gedempt);font-weight:500;margin-top:2px;letter-spacing:0}
+.lijst{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 12px 12px;flex:1}
+.dagkop{padding:12px 8px 4px;color:var(--gedempt)}
+.leeg{padding:14px 8px;color:var(--gedempt);font-size:16px}
+
+/* Regels: glas in glas */
+.it{display:flex;align-items:flex-start;padding:10px 12px;margin:0 0 8px;width:100%;text-align:left;
+  background:var(--glas-in-glas);border:1px solid rgba(255,255,255,.7);border-radius:16px;box-shadow:inset 0 1px 2px rgba(31,51,60,.06)}
+.it .t{width:58px;flex:none;font-weight:700;font-size:18px;padding-top:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it .t.hd{font-weight:600;font-size:13px;color:var(--gedempt);padding-top:3px;white-space:normal;line-height:1.15}
+.it .b{flex:1}
+.it .ti{font-size:19px;font-weight:600;line-height:1.28;overflow-wrap:break-word;word-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.it .sub{font-size:14px;color:var(--gedempt);margin-top:3px}
+.it .sub>span{margin-right:10px;white-space:nowrap}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid rgba(31,51,60,.32);flex:none;position:relative;background:rgba(255,255,255,.75);display:block}
+.vink{flex:none;width:58px;min-height:44px;margin:-7px 0;display:flex;align-items:center}
+.it.afspr,.it.taak{cursor:pointer}
+.it.afspr:active,.it.taak:active{background:rgba(255,255,255,.7)}
+.it.taak{min-height:54px}
+.it.gedaan{background:rgba(255,255,255,.28)}
+.it.gedaan .chk{background:var(--groen);border-color:var(--groen)}
+.it.gedaan .chk:after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid var(--creme);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.it.gedaan .ti{text-decoration:line-through;color:#6C7C82;font-weight:500}
+.pil{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;margin-right:6px;vertical-align:0}
+.p-school{background:rgba(42,157,143,.2);color:#145249}.p-huis{background:rgba(233,196,106,.45);color:#5A4410}
+.p-boodschap{background:rgba(244,162,97,.32);color:#6B3410}.p-overig{background:rgba(31,51,60,.09);color:var(--gedempt)}
+.p-laat{background:rgba(231,111,81,.24);color:#8A2D17}.p-parro{background:rgba(38,70,83,.13);color:var(--diep)}
+
+.strip{margin-top:16px;border-radius:var(--r);padding:10px 10px 10px 20px;display:flex;align-items:center}
+.strip .lbl{color:var(--gedempt);flex:none;margin-right:14px;font-size:15px}
+.strip .rij{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:1;padding:2px 0}
+.strip .it{width:auto;flex:none;padding:6px 16px 6px 8px;margin:0 8px 0 0;align-items:center;min-height:48px}
+.strip .vink{width:42px;justify-content:center}
+.strip .ti{font-size:17px;white-space:nowrap}
+
+/* Vensters (melkglas, hier wél vervagen) */
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(14,30,36,.42);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+.ov.open{display:flex}
+.pnl{background:linear-gradient(155deg,rgba(255,253,246,.7),rgba(255,253,246,0) 46%),rgba(252,245,229,.88);border:1px solid var(--rand-melk);color:var(--tekst);
+  -webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);
+  border-radius:var(--r);padding:24px;width:100%;max-width:540px;max-height:100%;overflow:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 24px 60px rgba(8,24,30,.4)}
+.pnl h3{margin:0 0 14px;font-size:25px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.pnl label{display:block;margin:14px 0 6px;color:var(--gedempt);font-weight:500}
+.pnl input[type=text],.pnl input[type=date],.pnl input[type=password],.pnl input[type=time],.pnl textarea{
+  width:100%;height:48px;border:1px solid rgba(255,255,255,.75);border-radius:14px;padding:0 14px;font-size:16px;
+  background:rgba(255,255,255,.5);box-shadow:inset 0 1px 3px rgba(31,51,60,.08);color:var(--tekst)}
+.pnl textarea{height:auto;min-height:90px;padding:10px 14px;line-height:1.4;resize:vertical}
+.pnl input[type=time]{width:150px}
+.tijden{display:flex;align-items:center}.tijden span{margin:0 10px;color:var(--gedempt)}
+.keus button{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.5);padding:0 16px;margin:0 8px 8px 0;font-size:15px;font-weight:500}
+.keus button.aan{background:var(--geel);border-color:var(--geel);color:var(--tekst);font-weight:700}
+.acties{display:flex;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+.acties button{margin:6px 0 0 10px}
+.fout{color:#8A2D17;font-size:14px;margin-top:10px;min-height:1em}
+.hulp{font-size:14px;color:var(--gedempt);margin-top:6px}
+.detail dt{color:var(--gedempt);font-size:14px;margin-top:14px}.detail dd{margin:2px 0 0;font-size:17px}
+.detail .notitie{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5;max-height:45vh;overflow:auto}
+.detail a,.pnl a{color:var(--link)}
+
+/* Nachtstand */
+.nacht{position:fixed;top:0;left:0;right:0;bottom:0;background:#08161B;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:40}
+.nacht.aan{opacity:.85;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.nacht{transition:none}}
+@media (prefers-reduced-transparency:reduce){
+  .glas-donker,.side .wk{background:#24434F}.glas-melk,.pnl{background:#F6EEDB}.voorstel{background:#EFD28A}
+  .it{background:#FFFDF6}.pnl{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Breed scherm, maar niet heel breed */
+@media screen and (max-width:1300px) and (min-width:1101px){
+  .app{grid-template-columns:260px minmax(0,1fr)}
+  .side{padding:22px 18px}.klok{font-size:62px}
+  .it .ti{font-size:17px}.col h2{font-size:24px}
+}
+
+/* T/m 1100 px (o.a. iPad 9e gen. liggend 1080×810 en staand 810×1080): bovenbalk met uitschuifmenu */
+@media screen and (max-width:1100px){
+  .app{display:flex;flex-direction:column;height:100vh;padding:12px}
+  .side{margin:0;flex-direction:row;align-items:center;padding:10px 12px 10px 20px;border-radius:24px;overflow:visible;z-index:20;flex:none}
+  .merk .label{display:none}
+  .wm{font-size:26px;margin:0}
+  .tijdblok{display:flex;align-items:baseline;margin-left:22px}
+  .klok{font-size:30px;margin:0}
+  .datum{font-size:16px;margin:0 0 0 10px}
+  .side-knoppen{margin-left:auto;display:flex;align-items:center}
+  .side-knoppen .btn,.side-knoppen .btn-donker{width:auto;margin:0 0 0 8px;min-height:44px;font-size:16px;padding:0 16px}
+  .hamburger{display:flex;align-items:center;justify-content:center;width:48px;height:44px;margin-left:8px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:var(--creme)}
+  .hamburger svg{width:22px;height:22px}
+  .side-extra{display:none;position:absolute;top:calc(100% + 8px);right:0;width:340px;max-width:calc(100vw - 24px);flex:none;padding:6px 18px 18px;border-radius:24px;
+    background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 42%),rgba(30,57,68,.92);border:1px solid var(--rand-donker);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:var(--schaduw)}
+  .side-extra.open{display:flex}
+  .wk{margin-top:12px}
+  .main{padding:12px 0 0;height:auto;flex:1;min-height:0}
+  .cols{grid-gap:12px}
+  .strip{margin-top:12px}
+  .col h2{padding:14px 16px 8px;font-size:23px}
+  .lijst{padding:2px 10px 10px}
+  .it .ti{font-size:17px}.it .t{font-size:16px;width:52px}.vink{width:52px}
+}
+/* 701–900 px (iPad staand): Vandaag en Morgen naast elkaar, Komende dagen eronder */
+@media screen and (max-width:900px) and (min-width:701px){
+  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
+  .col-week{grid-column:1 / 3}
+}
+/* T/m 700 px (telefoon): onder elkaar, pagina scrolt */
+@media screen and (max-width:700px){
+  :root{--r:24px}
+  .app{height:auto;min-height:100vh;padding:10px}
+  .side{flex-wrap:wrap;padding:10px 10px 10px 16px}
+  .wm{font-size:23px}
+  .tijdblok{margin-left:auto}
+  .klok{font-size:24px}.datum{display:none}
+  .side-knoppen{order:5;width:100%;margin:10px 0 0}
+  .side-knoppen .btn,.side-knoppen .btn-donker{flex:1;margin:0 0 0 8px}
+  .side-knoppen .btn{margin-left:0}
+  .hamburger{margin-left:10px}
+  .main{height:auto;overflow:visible}
+  .cols{grid-template-columns:1fr}
+  .lijst{overflow:visible}
+  .voorstel{display:block}.voorstel button{margin:12px 10px 0 0}
+  .strip{display:block;padding:14px}.strip .lbl{margin-bottom:8px}.strip .rij{display:block}.strip .it{width:100%;margin:0 0 8px}.strip .ti{white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side glas-donker" id="side">
+    <div class="merk"><div class="label">Gezinsplanner</div><div class="wm">Mijn<b>Gezin</b></div></div>
+    <div class="tijdblok"><div class="klok" id="klok">--:--</div><div class="datum" id="datum"></div></div>
+    <div class="side-extra" id="sideExtra">
+      <div class="wk" id="weekend" hidden></div>
+      <div class="wk" id="dagen" hidden></div>
+      <div class="kids" id="kids"></div>
+      <div class="meta"><span id="status">Laden…</span><button class="gear" id="btnKoppel" type="button">Koppelen</button></div>
+    </div>
+    <div class="side-knoppen">
+      <button class="btn" id="btnNieuw" type="button">+ Taak</button>
+      <button class="btn-donker" id="btnAfspraak" type="button" hidden>+ Afspraak</button>
+    </div>
+    <button class="hamburger" id="btnMenu" type="button" aria-expanded="false" aria-controls="sideExtra" aria-label="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+  </aside>
+  <main class="main">
+    <div>
+      <div class="melding glas-melk" id="melding" hidden></div>
+      <div id="voorstellen"></div>
+    </div>
+    <div class="cols">
+      <section class="col glas-melk"><h2 id="hVandaag"></h2><div class="lijst" id="lVandaag"></div></section>
+      <section class="col glas-melk"><h2 id="hMorgen"></h2><div class="lijst" id="lMorgen"></div></section>
+      <section class="col col-week glas-melk"><h2>Komende dagen</h2><div class="lijst" id="lWeek"></div></section>
+    </div>
+    <div class="strip glas-melk"><div class="lbl">Klussen en boodschappen</div><div class="rij" id="lOoit"></div></div>
+  </main>
+</div>
+
+<div class="ov" id="ovNieuw" role="dialog" aria-modal="true" aria-labelledby="tNieuw">
+  <form class="pnl" id="fNieuw" autocomplete="off">
+    <h3 id="tNieuw">Nieuwe taak</h3>
+    <label for="nTitel">Wat moet er gebeuren?</label>
+    <input type="text" id="nTitel" maxlength="200" placeholder="Bijv. nieuwe sokken kopen" required>
+    <label>Voor wie</label><div class="keus" id="kWie"></div>
+    <label>Wanneer</label><div class="keus" id="kWanneer"></div>
+    <input type="date" id="nDatum" hidden>
+    <label>Soort</label><div class="keus" id="kSoort"></div>
+    <div class="fout" id="nFout"></div>
+    <div class="acties"><button class="btn-rood" type="button" id="nVerwijder" hidden>Verwijderen</button><button class="btn2" type="button" id="nAnnuleer">Annuleren</button><button class="btn" type="submit" id="nOpslaan">Toevoegen</button></div>
+  </form>
+</div>
+
+<div class="ov" id="ovDetail" role="dialog" aria-modal="true" aria-labelledby="dTitel">
+  <div class="pnl detail">
+    <div class="lbl" id="dBron" style="color:var(--gedempt)"></div>
+    <h3 id="dTitel" style="margin-top:6px"></h3>
+    <dl id="dInhoud" style="margin:0"></dl>
+    <div class="acties"><button class="btn" type="button" id="dSluit">Sluiten</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovAfspraak" role="dialog" aria-modal="true" aria-labelledby="tAfspraak">
+  <form class="pnl" id="fAfspraak" autocomplete="off">
+    <h3 id="tAfspraak">Nieuwe afspraak</h3>
+    <label for="aTitel">Wat</label>
+    <input type="text" id="aTitel" maxlength="300" placeholder="Bijv. tandarts of klant via Teams" required>
+    <label>In welke agenda</label><div class="keus" id="kAgenda"></div>
+    <label>Wanneer</label><div class="keus" id="kAWanneer"></div>
+    <input type="date" id="aDatum" hidden>
+    <label>Tijd</label><div class="keus" id="kATijd"></div>
+    <div class="tijden" id="aTijden"><input type="time" id="aVan" value="09:00" aria-label="Van"><span>tot</span><input type="time" id="aTot" value="10:00" aria-label="Tot"></div>
+    <label for="aLocatie">Waar <span style="color:var(--gedempt)">(optioneel)</span></label>
+    <input type="text" id="aLocatie" maxlength="300">
+    <label for="aNotitie">Notitie <span style="color:var(--gedempt)">(optioneel)</span></label>
+    <textarea id="aNotitie" maxlength="2000"></textarea>
+    <div class="fout" id="aFout"></div>
+    <div class="acties"><button class="btn2" type="button" id="aAnnuleer">Annuleren</button><button class="btn" type="submit">In agenda zetten</button></div>
+  </form>
+</div>
+
+<div class="ov" id="ovDagen" role="dialog" aria-modal="true" aria-labelledby="tDagen">
+  <div class="pnl">
+    <h3 id="tDagen">Dagen wijzigen</h3>
+    <div class="hulp">Tik per dag aan wat er geldt. Een wijziging geldt alleen voor die ene datum; de vaste dagen blijven zoals ze zijn.</div>
+    <div id="gLijst" style="margin-top:12px"></div>
+    <div class="fout" id="gFout"></div>
+    <div class="acties"><button class="btn" type="button" id="gSluit">Klaar</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovKoppel" role="dialog" aria-modal="true" aria-labelledby="tKoppel">
+  <form class="pnl" id="fKoppel" autocomplete="off">
+    <h3 id="tKoppel">Scherm koppelen</h3>
+    <div class="hulp">Makkelijkst: scan met de camera een QR-code van koppelen.html, of plak hieronder de koppel-link. Handmatig kan ook: project-URL en publishable key staan in Supabase onder Project Settings → API Keys. Het scherm-token vraag je op met: select token from schermen; Ze worden alleen op dit apparaat bewaard.</div>
+    <label for="kLink">Koppel-link plakken <span style="color:var(--gedempt)">(vult de velden hieronder)</span></label>
+    <input type="text" id="kLink" placeholder="https://…#koppel=…" autocapitalize="off" spellcheck="false">
+    <label for="kUrl">Supabase-projecturl</label>
+    <input type="text" id="kUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false">
+    <label for="kKey">Publishable key (of oude anon key)</label>
+    <input type="password" id="kKey" autocapitalize="off" spellcheck="false">
+    <label for="kTok">Scherm-token</label>
+    <input type="password" id="kTok" autocapitalize="off" spellcheck="false">
+    <div class="fout" id="kFout"></div>
+    <div class="acties"><button class="btn2" type="button" id="kWis">Voorbeeld tonen</button><button class="btn2" type="button" id="kSluit">Sluiten</button><button class="btn" type="submit">Opslaan</button></div>
+  </form>
+</div>
+
+<div class="ov" id="ovStart" role="dialog" aria-modal="true" aria-labelledby="tStart">
+  <div class="pnl">
+    <h3 id="tStart">Nog niet gekoppeld</h3>
+    <p style="margin:0;color:var(--gedempt)">Dit scherm laat pas gegevens zien als het met een scherm-token is gekoppeld aan een huishouden. Zonder koppeling is hier niets van iemand te zien.</p>
+    <div class="acties"><button class="btn2" type="button" id="sVoorbeeld">Voorbeeld bekijken</button><button class="btn" type="button" id="sKoppel">Koppelen</button></div>
+  </div>
+</div>
+
+<div class="nacht" id="nacht"></div>
+
+<script>
+{
+var DAGEN = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+var MAANDEN = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+var OPSLAG = 'mijngezin.koppeling';
+var CAT = {school:'School', huis:'Huis', boodschap:'Boodschap', overig:'Overig'};
+
+var vanLink = leesKoppelLink(location.hash);
+if (vanLink){ try { localStorage.setItem(OPSLAG, JSON.stringify(vanLink)); } catch (e) {} }
+var data = null, koppeling = vanLink || leesKoppeling(), demo = !koppeling, bezig = false, voorbeeld = false;
+var welkomTonen = !!vanLink && navigator.standalone === false;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function sleutel(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function vanSleutel(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function plusDagen(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+function vandaag(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+// Postgres levert microseconden; oude Safari kan daar niet mee overweg.
+function ts(s){ return new Date(String(s).replace(/(\.\d{3})\d+/, '$1').replace(' ', 'T')); }
+function tijd(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function isoWeek(d){
+  var x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  var dag = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - dag);
+  var jaarStart = new Date(Date.UTC(x.getUTCFullYear(), 0, 1));
+  return Math.ceil(((x - jaarStart) / 86400000 + 1) / 7);
+}
+// Koppel-link uit de QR-code: …/#koppel=<base64url van {"u","k","t"}>. De hash blijft staan,
+// zodat ook het icoon op het beginscherm (dat dit adres onthoudt) gekoppeld start.
+function leesKoppelLink(tekst){
+  var m = /koppel=([A-Za-z0-9_-]+)/.exec(String(tekst || ''));
+  if (!m) return null;
+  try {
+    var s = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var o = JSON.parse(decodeURIComponent(escape(atob(s))));
+    if (o && /^https:\/\//.test(o.u) && o.k && o.t && String(o.t).length >= 32) return {url: o.u, key: o.k, token: o.t};
+  } catch (e) {}
+  return null;
+}
+function leesKoppeling(){
+  try { var k = JSON.parse(localStorage.getItem(OPSLAG)); return k && k.url && k.key && k.token ? k : null; }
+  catch (e) { return null; }
+}
+
+/* ---------- Voorbeeldgegevens (alleen zonder koppeling) ---------- */
+function demoData(){
+  var v = vandaag(), uur = function(dag, u, m){ var d = plusDagen(v, dag); d.setHours(u, m || 0); return d.toISOString(); };
+  var volg = function(dag){ return ((dag - v.getDay() + 7) % 7) || 7; };
+  var woe = plusDagen(v, volg(3)), vr = volg(5) < 2 ? volg(5) + 7 : volg(5), ma = volg(1) < 2 ? volg(1) + 7 : volg(1);
+  return {
+    huishouden: {naam: 'Thuis', weekend_kinderen: 'oneven'},
+    kinderen: [{id: 'k1', naam: 'Sam', kleur: '#2A9D8F', groep: 'groep 6'}, {id: 'k2', naam: 'Noor', kleur: '#F4A261', groep: 'groep 2'}],
+    afspraken: [
+      {id: 'a1', titel: 'Gymles', start: uur(0, 10, 15), kind_id: 'k1', bron: 'Social Schools', bron_type: 'school_ical'},
+      {id: 'a2', titel: 'Tandarts', start: uur(0, 16, 15), eind: uur(0, 16, 45), locatie: 'Tandartspraktijk De Kroon', beschrijving: 'Controle. Pasje meenemen.', bron: 'Mijn agenda', bron_type: 'icloud_caldav'},
+      {id: 'a6', titel: 'Klantgesprek (Teams)', start: uur(1, 10, 0), eind: uur(1, 11, 0), locatie: 'Microsoft Teams', beschrijving: 'Bespreken nieuwe website.\nDeelnemen: https://teams.microsoft.com/l/meetup-join/voorbeeld', bron: 'Mijn agenda', bron_type: 'icloud_caldav'},
+      {id: 'a3', titel: 'Studiedag – kinderen vrij', start: uur(ma, 0), hele_dag: true, bron: 'Social Schools', bron_type: 'school_ical'},
+      {id: 'a4', titel: 'Voetbaltraining', start: uur(1, 18, 30), kind_id: 'k1', bron: 'Mijn agenda', bron_type: 'ical'},
+      {id: 'a5', titel: 'Kerstknutselmiddag', start: uur(vr, 13, 0), kind_id: 'k2', bron: 'Social Schools', bron_type: 'school_ical'}
+    ],
+    taken: [
+      {id: 't1', titel: 'Gymtas mee', datum: sleutel(v), kind_id: 'k1', categorie: 'school', bron: 'parro_bericht'},
+      {id: 't2', titel: 'Formulier schoolreis invullen', datum: sleutel(plusDagen(v, -1)), categorie: 'school', bron: 'parro_bericht'},
+      {id: 't3', titel: 'Bibliotheekboek inleveren', datum: sleutel(plusDagen(v, 1)), kind_id: 'k2', categorie: 'school', bron: 'handmatig'},
+      {id: 't4', titel: 'Schoen meegeven (Sinterklaas)', datum: sleutel(woe), kind_id: 'k1', categorie: 'school', bron: 'parro_bericht'},
+      {id: 't5', titel: 'Nieuwe sokken kopen', categorie: 'boodschap', kind_id: 'k2', bron: 'handmatig'},
+      {id: 't6', titel: 'Lamp in de gang vervangen', categorie: 'huis', bron: 'handmatig'},
+      {id: 't7', titel: 'Vuilnisbak aan de straat', datum: sleutel(v), categorie: 'huis', bron: 'handmatig', gedaan: true}
+    ],
+    agendas: [{id: 'ag1', naam: 'Gezin', standaard: false}, {id: 'ag2', naam: 'Mijn agenda', standaard: true}],
+    dagen: (function(){
+      var vast = ['nee', 'ja', 'ja', 'ja', 'nee', 'avond', 'ja'], r = [];
+      for (var i = 0; i < 14; i++){ var d = plusDagen(v, i); r.push({datum: sleutel(d), status: vast[d.getDay()], vast: vast[d.getDay()], gewijzigd: false}); }
+      return r;
+    })(),
+    voorstellen: [
+      {id: 'b1', voorstel: {samenvatting: 'Social Schools, groep 2: vrijdag kerstknutselen', acties: [{titel: 'Lege glazen pot meegeven', datum: sleutel(plusDagen(v, vr)), kind: 'Noor', categorie: 'school'}]}}
+    ]
+  };
+}
+
+/* ---------- Supabase ---------- */
+// Publishable key (sb_publishable_…) alleen in apikey; oude anon-JWT ook als Bearer.
+function headersVoor(key){
+  var h = {'apikey': key, 'Content-Type': 'application/json'};
+  if (key.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + key;
+  return h;
+}
+function rpc(naam, args){
+  var url = koppeling.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + naam;
+  return fetch(url, {method: 'POST', headers: headersVoor(koppeling.key), body: JSON.stringify(args)})
+    .then(function(r){
+      return r.text().then(function(t){
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) throw new Error(j && j.message ? j.message : 'Fout ' + r.status);
+        return j;
+      });
+    });
+}
+function laad(){
+  if (demo){
+    if (!voorbeeld){ zetStatus('Niet gekoppeld'); $('ovStart').className = 'ov open'; return Promise.resolve(); }
+    if (!data) data = demoData(); zetStatus('Voorbeeldgegevens'); teken(); return Promise.resolve();
+  }
+  if (bezig) return Promise.resolve();
+  bezig = true;
+  return rpc('scherm_overzicht', {p_token: koppeling.token, p_dagen: 8})
+    .then(function(d){
+      data = d; zetStatus('Bijgewerkt ' + tijd(new Date()));
+      var m = storingTekst(d.storingen);
+      if (welkomTonen) m = 'Gekoppeld via de QR-code. Zet deze pagina nu op het beginscherm: Delen → Zet op beginscherm. ' + m;
+      melding(m); teken();
+    })
+    .catch(function(e){ zetStatus('Geen verbinding'); melding('Kan Supabase niet bereiken (' + e.message + '). Laatste gegevens blijven staan.'); if (data) teken(); })
+    .then(function(){ bezig = false; });
+}
+function storingTekst(lijst){
+  return (lijst || []).map(function(s){
+    var sinds = s.laatst_gelukt ? ' Laatst gelukt: ' + DAGEN[ts(s.laatst_gelukt).getDay()] + ' ' + tijd(ts(s.laatst_gelukt)) + '.' : '';
+    return s.bron + ' kon niet worden bijgewerkt: ' + s.fout + '.' + sinds;
+  }).join(' ');
+}
+function zetStatus(t){ $('status').textContent = t; }
+function melding(t){ var m = $('melding'); m.textContent = t; m.hidden = !t; }
+
+/* ---------- Tekenen ---------- */
+function kindVan(id){ var ks = (data && data.kinderen) || []; for (var i = 0; i < ks.length; i++) if (ks[i].id === id) return ks[i]; return null; }
+function kindNaam(naam){ var ks = (data && data.kinderen) || []; for (var i = 0; i < ks.length; i++) if (ks[i].naam.toLowerCase() === String(naam || '').toLowerCase()) return ks[i]; return null; }
+function kindLabel(k){ return k ? '<span><i class="dot" style="background:' + esc(k.kleur) + '"></i>' + esc(k.naam) + '</span>' : ''; }
+
+// Afspraken en berichten van school. 'parro_ical' is de oude naam van hetzelfde soort bron.
+var SCHOOL = 'Social Schools';
+function vanSchool(a){ return a.bron_type === 'school_ical' || a.bron_type === 'parro_ical'; }
+function rijAfspraak(a){
+  var s = ts(a.start), k = kindVan(a.kind_id);
+  var t = a.hele_dag ? '<div class="t hd">hele dag</div>' : '<div class="t">' + tijd(s) + '</div>';
+  var bron = vanSchool(a) ? '<span class="pil p-parro">' + SCHOOL + '</span>' : '<span>' + esc(a.bron || '') + '</span>';
+  var extra = (a.locatie ? '<span>' + esc(a.locatie) + '</span>' : '') + (a.beschrijving ? '<span class="pil p-overig">Notitie</span>' : '');
+  return '<button type="button" class="it afspr" data-afspraak="' + esc(a.id) + '">' + t + '<div class="b"><div class="ti">' + esc(a.titel) + '</div><div class="sub">' + kindLabel(k) + bron + extra + '</div></div></button>';
+}
+function rijTaak(t, opties){
+  opties = opties || {};
+  var k = kindVan(t.kind_id), laat = !t.gedaan && t.datum && t.datum < sleutel(vandaag());
+  var pillen = (laat ? '<span class="pil p-laat">Te laat</span>' : '') + '<span class="pil p-' + esc(t.categorie) + '">' + esc(CAT[t.categorie] || t.categorie) + '</span>';
+  return '<button type="button" class="it taak' + (t.gedaan ? ' gedaan' : '') + '" data-taak="' + esc(t.id) + '" aria-pressed="' + (t.gedaan ? 'true' : 'false') + '">' +
+    '<span class="vink" data-vink="1" title="Afvinken"><span class="chk" aria-hidden="true"></span></span><div class="b"><div class="ti">' + esc(t.titel) + '</div>' +
+    (opties.kort ? '' : '<div class="sub">' + (t.tijd ? '<span>' + esc(String(t.tijd).slice(0, 5)) + '</span>' : '') + pillen + kindLabel(k) + '</div>') + '</div></button>';
+}
+function dagItems(dk, inclLaat){
+  var afs = (data.afspraken || []).filter(function(a){
+    var s = sleutel(ts(a.start)), e = a.eind ? ts(a.eind) : null;
+    var eDag = e ? sleutel(a.hele_dag ? new Date(e.getTime() - 1) : e) : s;
+    return s <= dk && dk <= eDag;
+  });
+  afs.sort(function(x, y){ return (x.hele_dag ? 0 : 1) - (y.hele_dag ? 0 : 1) || ts(x.start) - ts(y.start); });
+  var tk = (data.taken || []).filter(function(t){ return t.datum === dk || (inclLaat && t.datum && t.datum < dk && !t.gedaan); });
+  tk.sort(function(x, y){ return (x.gedaan ? 1 : 0) - (y.gedaan ? 1 : 0) || String(x.datum).localeCompare(String(y.datum)); });
+  return afs.map(rijAfspraak).join('') + tk.map(function(t){ return rijTaak(t); }).join('');
+}
+function kop(titel, sub){ return esc(titel) + '<small>' + esc(sub) + '</small>'; }
+function dagTekst(d){ return DAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]; }
+
+function teken(){
+  if (!data) return;
+  var v = vandaag(), m = plusDagen(v, 1);
+  $('hVandaag').innerHTML = kop('Vandaag', dagTekst(v));
+  $('hMorgen').innerHTML = kop('Morgen', dagTekst(m));
+  var html = dagItems(sleutel(v), true);
+  $('lVandaag').innerHTML = html || '<div class="leeg">Niets gepland. Lekker rustig.</div>';
+  html = dagItems(sleutel(m), false);
+  $('lMorgen').innerHTML = html || '<div class="leeg">Nog niets voor morgen.</div>';
+  var week = '';
+  for (var i = 2; i <= 7; i++){
+    var d = plusDagen(v, i), h = dagItems(sleutel(d), false);
+    if (h) week += '<div class="dagkop lbl">' + esc(DAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]) + '</div>' + h;
+  }
+  $('lWeek').innerHTML = week || '<div class="leeg">De rest van de week is nog leeg.</div>';
+  var ooit = (data.taken || []).filter(function(t){ return !t.datum; });
+  ooit.sort(function(x, y){ return (x.gedaan ? 1 : 0) - (y.gedaan ? 1 : 0); });
+  $('lOoit').innerHTML = ooit.length ? ooit.map(function(t){ return rijTaak(t, {kort: true}); }).join('') : '<div class="leeg" style="padding:12px 0">Geen losse klussen.</div>';
+  tekenVoorstellen(); tekenZijbalk();
+}
+function tekenVoorstellen(){
+  $('voorstellen').innerHTML = (data.voorstellen || []).map(function(b){
+    var v = b.voorstel || {}, acties = v.acties || [];
+    var tekst = acties.map(function(a){
+      var k = kindNaam(a.kind), d = a.datum ? vanSleutel(a.datum) : null;
+      return esc(a.titel) + (k ? ' · ' + esc(k.naam) : '') + (d ? ' · ' + esc(DAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]) : '');
+    }).join('<br>');
+    return '<div class="voorstel"><div class="tx"><div class="lbl">Uit ' + SCHOOL + ' – bevestigen?</div><div>' + (tekst || 'Geen actie gevonden') + '</div><small>' + esc(v.samenvatting || '') + '</small></div>' +
+      '<button type="button" class="btn" data-voorstel="' + esc(b.id) + '" data-ok="1">In planner zetten</button><button type="button" class="btn2" data-voorstel="' + esc(b.id) + '" data-ok="0">Geen actie</button></div>';
+  }).join('');
+}
+function tekenZijbalk(){
+  $('btnAfspraak').hidden = !(data.agendas && data.agendas.length);
+  var ks = data.kinderen || [];
+  $('kids').innerHTML = ks.map(function(k){ return '<span class="kid"><i class="dot" style="background:' + esc(k.kleur) + '"></i>' + esc(k.naam) + (k.groep ? ' · ' + esc(k.groep) : '') + '</span>'; }).join('');
+  var regel = data.huishouden && data.huishouden.weekend_kinderen, w = $('weekend');
+  if (tekenDagen()){ w.hidden = true; return; }
+  if (!regel || !ks.length){ w.hidden = true; return; }
+  var v = vandaag(), za = plusDagen(v, (6 - v.getDay() + 7) % 7);
+  if (v.getDay() === 0) za = plusDagen(v, -1);
+  var bijJou = function(d){ return (isoWeek(d) % 2 === 1) === (regel === 'oneven'); };
+  var namen = ks.map(function(k){ return k.naam; }).join(' & ');
+  var zo = plusDagen(za, 1), dit = bijJou(za);
+  var volgZa = plusDagen(za, 7);
+  w.innerHTML = '<div class="lbl">Weekend ' + za.getDate() + '–' + zo.getDate() + ' ' + MAANDEN[zo.getMonth()].slice(0, 3) + '</div>' +
+    '<p>' + (dit ? esc(namen) + ' zijn bij jou' : 'Kinderen bij de andere ouder') + '</p>' +
+    '<small>' + (dit ? 'Volgend weekend bij de andere ouder' : 'Volgend weekend (' + volgZa.getDate() + ' ' + MAANDEN[volgZa.getMonth()].slice(0, 3) + ') bij jou') + '</small>';
+  w.hidden = false;
+}
+
+/* ---------- Vaste dagen en ruildagen ---------- */
+// data.dagen = [{datum, status, vast, gewijzigd}] voor vandaag en de 13 dagen erna.
+// status: 'ja' = bij jou, 'avond' = vanaf de avond bij jou, 'nee' = niet bij jou.
+var DAGSTATUS = [['ja', 'Bij jou'], ['avond', 'Avond'], ['nee', 'Niet']];
+function dagVan(dk){ var ds = (data && data.dagen) || []; for (var i = 0; i < ds.length; i++) if (ds[i].datum === dk) return ds[i]; return null; }
+function tekenDagen(){
+  var w = $('dagen'), ds = data.dagen || [], ks = data.kinderen || [];
+  if (!ds.length){ w.hidden = true; return false; }
+  var namen = ks.length ? ks.map(function(k){ return k.naam; }).join(' & ') : 'De kinderen', meer = ks.length !== 1;
+  var v = vandaag(), nu = dagVan(sleutel(v)), st = nu ? nu.status : 'nee';
+  var tekst = st === 'ja' ? esc(namen) + (meer ? ' zijn' : ' is') + ' vandaag bij jou'
+            : st === 'avond' ? esc(namen) + (meer ? ' komen' : ' komt') + ' vanavond'
+            : esc(namen) + (meer ? ' zijn' : ' is') + ' vandaag niet bij jou';
+  var chips = '';
+  for (var i = 0; i < 7; i++){
+    var d = plusDagen(v, i), x = dagVan(sleutel(d));
+    chips += '<span class="dg ' + (x ? esc(x.status) : 'nee') + (x && x.gewijzigd ? ' ruil' : '') + '">' + DAGEN[d.getDay()].slice(0, 2) + '</span>';
+  }
+  w.innerHTML = '<div class="lbl">Deze week</div><p>' + tekst + '</p><div class="dgn">' + chips + '</div>' +
+    '<button class="gear" type="button" id="btnDagen">Dagen wijzigen</button>';
+  w.hidden = false;
+  return true;
+}
+function tekenDagLijst(){
+  $('gLijst').innerHTML = (data.dagen || []).map(function(x){
+    return '<div class="dagrij"><div class="dn">' + esc(dagTekst(vanSleutel(x.datum))) + (x.gewijzigd ? '<small>Gewijzigd</small>' : '') + '</div><div class="keus">' +
+      DAGSTATUS.map(function(o){ return '<button type="button" data-dag="' + esc(x.datum) + '" data-st="' + o[0] + '" class="' + (x.status === o[0] ? 'aan' : '') + '">' + o[1] + '</button>'; }).join('') +
+      '</div></div>';
+  }).join('');
+}
+$('dagen').onclick = function(e){
+  if (e.target.id !== 'btnDagen') return;
+  menu(false); $('gFout').textContent = ''; tekenDagLijst(); $('ovDagen').className = 'ov open';
+};
+$('gSluit').onclick = function(){ sluit('ovDagen'); };
+$('gLijst').onclick = function(e){
+  var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-dag')) return;
+  var x = dagVan(b.getAttribute('data-dag')), st = b.getAttribute('data-st');
+  if (!x || x.status === st) return;
+  var klaar = function(){ x.status = st; x.gewijzigd = st !== x.vast; tekenDagLijst(); tekenZijbalk(); };
+  $('gFout').textContent = '';
+  if (demo){ klaar(); return; }
+  rpc('scherm_dag_zetten', {p_token: koppeling.token, p_datum: x.datum, p_status: st})
+    .then(klaar)
+    .catch(function(err){ $('gFout').textContent = 'Wijzigen mislukt: ' + err.message; });
+};
+
+/* ---------- Acties ---------- */
+function vindTaak(id){ var ts_ = data.taken || []; for (var i = 0; i < ts_.length; i++) if (ts_[i].id === id) return ts_[i]; return null; }
+document.addEventListener('click', function(e){
+  var el = e.target;
+  var vink = false;
+  while (el && el !== document && !(el.getAttribute && (el.getAttribute('data-taak') || el.getAttribute('data-voorstel') || el.getAttribute('data-afspraak')))){
+    if (el.getAttribute && el.getAttribute('data-vink')) vink = true;
+    el = el.parentNode;
+  }
+  if (!el || el === document) return;
+  var aid = el.getAttribute('data-afspraak');
+  if (aid){ toonAfspraak(aid); return; }
+  var id = el.getAttribute('data-taak');
+  if (id){
+    var t = vindTaak(id); if (!t) return;
+    if (!vink){ openNieuw(t); return; }
+    t.gedaan = !t.gedaan; teken();
+    if (!demo) rpc('scherm_taak_afvinken', {p_token: koppeling.token, p_taak: id, p_gedaan: t.gedaan})
+      .catch(function(err){ t.gedaan = !t.gedaan; teken(); melding('Afvinken mislukt: ' + err.message); });
+    return;
+  }
+  var bid = el.getAttribute('data-voorstel'), ok = el.getAttribute('data-ok') === '1';
+  if (demo){
+    var b = (data.voorstellen || []).filter(function(x){ return x.id === bid; })[0];
+    if (b && ok) (b.voorstel.acties || []).forEach(function(a, i){ var k = kindNaam(a.kind); data.taken.push({id: bid + i, titel: a.titel, datum: a.datum, kind_id: k ? k.id : null, categorie: a.categorie || 'school', bron: 'parro_bericht'}); });
+    data.voorstellen = data.voorstellen.filter(function(x){ return x.id !== bid; }); teken(); return;
+  }
+  rpc('scherm_voorstel_verwerken', {p_token: koppeling.token, p_bericht: bid, p_accepteren: ok}).then(laad)
+    .catch(function(err){ melding('Verwerken mislukt: ' + err.message); });
+});
+
+/* Nieuwe taak */
+var keuze = {wie: null, wanneer: 'vandaag', soort: 'overig'};
+function knoppen(houder, opties, sleutelNaam){
+  $(houder).innerHTML = opties.map(function(o){ return '<button type="button" data-k="' + esc(o[0]) + '" class="' + (keuze[sleutelNaam] === o[0] ? 'aan' : '') + '">' + esc(o[1]) + '</button>'; }).join('');
+  $(houder).onclick = function(e){
+    var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-k')) return;
+    var w = b.getAttribute('data-k'); keuze[sleutelNaam] = w === '' ? null : w;
+    knoppen(houder, opties, sleutelNaam);
+    if (sleutelNaam === 'wanneer'){ $('nDatum').hidden = w !== 'datum'; if (w === 'datum') $('nDatum').focus(); }
+  };
+}
+var bewerkTaak = null, verwijderStap = 0;
+function openNieuw(t){
+  bewerkTaak = t || null; verwijderStap = 0;
+  var wanneer = 'vandaag';
+  if (t){
+    wanneer = !t.datum ? 'geen' : t.datum === sleutel(vandaag()) ? 'vandaag' : t.datum === sleutel(plusDagen(vandaag(), 1)) ? 'morgen' : 'datum';
+  }
+  keuze = {wie: t ? (t.kind_id || null) : null, wanneer: wanneer, soort: t ? t.categorie : 'overig'};
+  $('tNieuw').textContent = t ? 'Taak wijzigen' : 'Nieuwe taak';
+  $('nOpslaan').textContent = t ? 'Opslaan' : 'Toevoegen';
+  $('nVerwijder').hidden = !t; $('nVerwijder').textContent = 'Verwijderen';
+  var wie = [['', 'Iedereen']].concat((data.kinderen || []).map(function(k){ return [k.id, k.naam]; }));
+  knoppen('kWie', wie, 'wie');
+  knoppen('kWanneer', [['vandaag', 'Vandaag'], ['morgen', 'Morgen'], ['datum', 'Kies datum'], ['geen', 'Geen datum']], 'wanneer');
+  knoppen('kSoort', [['school', 'School'], ['huis', 'Huis'], ['boodschap', 'Boodschap'], ['overig', 'Overig']], 'soort');
+  $('nTitel').value = t ? t.titel : ''; $('nDatum').value = t && wanneer === 'datum' ? t.datum : sleutel(plusDagen(vandaag(), 2)); $('nDatum').hidden = wanneer !== 'datum'; $('nFout').textContent = '';
+  $('ovNieuw').className = 'ov open'; setTimeout(function(){ $('nTitel').focus(); }, 50);
+}
+function sluit(id){ $(id).className = 'ov'; }
+$('btnNieuw').onclick = function(){ if (data) openNieuw(); else laad(); };
+$('nVerwijder').onclick = function(){
+  var t = bewerkTaak; if (!t) return;
+  if (!verwijderStap){ verwijderStap = 1; this.textContent = 'Zeker weten? Tik nog een keer'; return; }
+  if (demo){ data.taken = data.taken.filter(function(x){ return x.id !== t.id; }); sluit('ovNieuw'); teken(); return; }
+  rpc('scherm_taak_verwijderen', {p_token: koppeling.token, p_taak: t.id})
+    .then(function(){ sluit('ovNieuw'); return laad(); })
+    .catch(function(err){ $('nFout').textContent = 'Verwijderen mislukt: ' + err.message; });
+};
+$('nAnnuleer').onclick = function(){ sluit('ovNieuw'); };
+$('fNieuw').onsubmit = function(e){
+  e.preventDefault();
+  var titel = $('nTitel').value.replace(/^\s+|\s+$/g, '');
+  if (!titel){ $('nFout').textContent = 'Vul in wat er moet gebeuren.'; return; }
+  var w = keuze.wanneer, datum = w === 'vandaag' ? sleutel(vandaag()) : w === 'morgen' ? sleutel(plusDagen(vandaag(), 1)) : w === 'datum' ? $('nDatum').value : null;
+  if (w === 'datum' && !/^\d{4}-\d{2}-\d{2}$/.test(datum || '')){ $('nFout').textContent = 'Kies een datum.'; return; }
+  var t = bewerkTaak;
+  if (demo){
+    if (t){ t.titel = titel; t.datum = datum; t.kind_id = keuze.wie; t.categorie = keuze.soort; }
+    else data.taken.push({id: 'n' + Date.now(), titel: titel, datum: datum, kind_id: keuze.wie, categorie: keuze.soort, bron: 'scherm'});
+    sluit('ovNieuw'); teken(); return;
+  }
+  (t ? rpc('scherm_taak_wijzigen', {p_token: koppeling.token, p_taak: t.id, p_titel: titel, p_datum: datum, p_kind: keuze.wie, p_categorie: keuze.soort})
+     : rpc('scherm_taak_toevoegen', {p_token: koppeling.token, p_titel: titel, p_datum: datum, p_kind: keuze.wie, p_categorie: keuze.soort}))
+    .then(function(){ sluit('ovNieuw'); return laad(); })
+    .catch(function(err){ $('nFout').textContent = 'Opslaan mislukt: ' + err.message; });
+};
+
+/* Afspraak bekijken */
+function linkjes(tekst){
+  return esc(tekst).replace(/https?:\/\/[^\s<>"']+/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; });
+}
+function wanneerTekst(a){
+  var s = ts(a.start), e = a.eind ? ts(a.eind) : null;
+  var dag = function(d){ return DAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]; };
+  if (a.hele_dag){
+    var laatste = e ? new Date(e.getTime() - 1) : s;
+    return sleutel(laatste) === sleutel(s) ? dag(s) + ' · hele dag' : dag(s) + ' t/m ' + dag(laatste);
+  }
+  if (!e) return dag(s) + ' · ' + tijd(s);
+  return sleutel(e) === sleutel(s) ? dag(s) + ' · ' + tijd(s) + '–' + tijd(e) : dag(s) + ' ' + tijd(s) + ' t/m ' + dag(e) + ' ' + tijd(e);
+}
+function toonAfspraak(id){
+  var a = (data.afspraken || []).filter(function(x){ return x.id === id; })[0]; if (!a) return;
+  var k = kindVan(a.kind_id);
+  $('dBron').textContent = (vanSchool(a) ? SCHOOL : (a.bron || 'Agenda'));
+  $('dTitel').textContent = a.titel;
+  $('dInhoud').innerHTML = '<dt>Wanneer</dt><dd>' + esc(wanneerTekst(a)) + '</dd>' +
+    (a.locatie ? '<dt>Waar</dt><dd>' + linkjes(a.locatie) + '</dd>' : '') +
+    (k ? '<dt>Voor</dt><dd>' + kindLabel(k) + '</dd>' : '') +
+    '<dt>Notitie</dt><dd class="notitie">' + (a.beschrijving ? linkjes(a.beschrijving) : '<span style="color:var(--gedempt)">Geen notitie</span>') + '</dd>';
+  $('ovDetail').className = 'ov open';
+}
+$('dSluit').onclick = function(){ sluit('ovDetail'); };
+
+/* Afspraak toevoegen (in de eigen agenda in de database) */
+var aKeuze = {agenda: null, wanneer: 'vandaag', tijd: 'tijd'};
+function aKnoppen(houder, opties, naam){
+  $(houder).innerHTML = opties.map(function(o){ return '<button type="button" data-k="' + esc(o[0]) + '" class="' + (aKeuze[naam] === o[0] ? 'aan' : '') + '">' + esc(o[1]) + '</button>'; }).join('');
+  $(houder).onclick = function(e){
+    var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-k')) return;
+    aKeuze[naam] = b.getAttribute('data-k'); aKnoppen(houder, opties, naam);
+    if (naam === 'wanneer'){ $('aDatum').hidden = aKeuze.wanneer !== 'datum'; }
+    if (naam === 'tijd'){ $('aTijden').style.display = aKeuze.tijd === 'tijd' ? '' : 'none'; }
+  };
+}
+function openAfspraak(){
+  var ags = data.agendas || [];
+  var std = ags.filter(function(a){ return a.standaard; })[0] || ags[0];
+  aKeuze = {agenda: std ? std.id : null, wanneer: 'vandaag', tijd: 'tijd'};
+  aKnoppen('kAgenda', ags.map(function(a){ return [a.id, a.naam]; }), 'agenda');
+  aKnoppen('kAWanneer', [['vandaag', 'Vandaag'], ['morgen', 'Morgen'], ['datum', 'Kies datum']], 'wanneer');
+  aKnoppen('kATijd', [['tijd', 'Van – tot'], ['dag', 'Hele dag']], 'tijd');
+  var nu = new Date(), u = Math.min(nu.getHours() + 1, 22);
+  $('aVan').value = pad(u) + ':00'; $('aTot').value = pad(u + 1) + ':00';
+  $('aTitel').value = ''; $('aLocatie').value = ''; $('aNotitie').value = ''; $('aFout').textContent = '';
+  $('aDatum').value = sleutel(plusDagen(vandaag(), 2)); $('aDatum').hidden = true; $('aTijden').style.display = '';
+  $('ovAfspraak').className = 'ov open'; setTimeout(function(){ $('aTitel').focus(); }, 50);
+}
+$('btnAfspraak').onclick = function(){ if (data) openAfspraak(); };
+$('aAnnuleer').onclick = function(){ sluit('ovAfspraak'); };
+$('aVan').onchange = function(){
+  var p = this.value.split(':'); if (p.length < 2) return;
+  if (!$('aTot').value || $('aTot').value <= this.value) $('aTot').value = pad(Math.min(+p[0] + 1, 23)) + ':' + p[1];
+};
+$('fAfspraak').onsubmit = function(e){
+  e.preventDefault();
+  var titel = $('aTitel').value.replace(/^\s+|\s+$/g, '');
+  if (!titel){ $('aFout').textContent = 'Vul in wat de afspraak is.'; return; }
+  if (!aKeuze.agenda){ $('aFout').textContent = 'Kies een agenda.'; return; }
+  var w = aKeuze.wanneer, datum = w === 'vandaag' ? sleutel(vandaag()) : w === 'morgen' ? sleutel(plusDagen(vandaag(), 1)) : $('aDatum').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum || '')){ $('aFout').textContent = 'Kies een datum.'; return; }
+  var heleDag = aKeuze.tijd === 'dag', van = heleDag ? null : $('aVan').value, tot = heleDag ? null : ($('aTot').value || null);
+  if (!heleDag && !/^\d{2}:\d{2}/.test(van || '')){ $('aFout').textContent = 'Vul een begintijd in.'; return; }
+  var locatie = $('aLocatie').value, notitie = $('aNotitie').value;
+  if (demo){
+    var d = vanSleutel(datum), s = new Date(d), en;
+    if (heleDag){ en = plusDagen(d, 1); } else { s.setHours(+van.slice(0, 2), +van.slice(3, 5)); en = new Date(s.getTime() + 3600000); if (tot){ en = new Date(d); en.setHours(+tot.slice(0, 2), +tot.slice(3, 5)); if (en <= s) en = new Date(s.getTime() + 3600000); } }
+    var ag = (data.agendas || []).filter(function(a){ return a.id === aKeuze.agenda; })[0];
+    data.afspraken.push({id: 'na' + Date.now(), titel: titel, start: s.toISOString(), eind: en.toISOString(), hele_dag: heleDag, locatie: locatie || null, beschrijving: notitie || null, bron: ag ? ag.naam : 'Agenda', bron_type: 'lokaal'});
+    sluit('ovAfspraak'); teken(); return;
+  }
+  rpc('scherm_afspraak_toevoegen', {p_token: koppeling.token, p_bron: aKeuze.agenda, p_titel: titel, p_datum: datum, p_van: van, p_tot: tot, p_locatie: locatie || null, p_notitie: notitie || null})
+    .then(function(){ sluit('ovAfspraak'); return laad(); })
+    .then(function(){ melding('Afspraak opgeslagen.'); })
+    .catch(function(err){ $('aFout').textContent = 'Opslaan mislukt: ' + err.message; });
+};
+
+/* Menu (t/m 1100 px): uitschuiven, sluiten met tik ernaast of Escape */
+function menu(open){
+  $('sideExtra').className = 'side-extra' + (open ? ' open' : '');
+  $('btnMenu').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+$('btnMenu').onclick = function(e){ e.stopPropagation(); menu($('sideExtra').className.indexOf('open') < 0); };
+document.addEventListener('click', function(e){
+  if ($('sideExtra').className.indexOf('open') < 0) return;
+  var el = e.target;
+  while (el && el !== document){ if (el.id === 'sideExtra' || el.id === 'btnMenu') return; el = el.parentNode; }
+  menu(false);
+}, true);
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Escape' && e.keyCode !== 27) return;
+  if ($('sideExtra').className.indexOf('open') >= 0){ menu(false); return; }
+  var ovs = ['ovNieuw', 'ovDetail', 'ovAfspraak', 'ovDagen', 'ovKoppel'];
+  for (var i = 0; i < ovs.length; i++) if ($(ovs[i]).className.indexOf('open') >= 0) sluit(ovs[i]);
+});
+
+/* Startscherm zonder koppeling */
+$('sVoorbeeld').onclick = function(){ voorbeeld = true; sluit('ovStart'); laad(); };
+$('sKoppel').onclick = function(){ sluit('ovStart'); $('btnKoppel').onclick(); };
+
+/* Koppelen */
+$('btnKoppel').onclick = function(){
+  menu(false);
+  var k = koppeling || {};
+  $('kUrl').value = k.url || ''; $('kKey').value = k.key || ''; $('kTok').value = k.token || ''; $('kFout').textContent = ''; $('kLink').value = '';
+  $('ovKoppel').className = 'ov open';
+};
+$('kSluit').onclick = function(){ sluit('ovKoppel'); if (!data) laad(); };
+$('kLink').oninput = function(){
+  var k = leesKoppelLink(this.value);
+  if (k){ $('kUrl').value = k.url; $('kKey').value = k.key; $('kTok').value = k.token; $('kFout').textContent = 'Link herkend – tik op Opslaan.'; }
+};
+$('kWis').onclick = function(){
+  try { localStorage.removeItem(OPSLAG); } catch (e) {}
+  koppeling = null; demo = true; voorbeeld = true; data = null; melding(''); sluit('ovKoppel'); laad();
+};
+$('fKoppel').onsubmit = function(e){
+  e.preventDefault();
+  var k = {url: $('kUrl').value.replace(/\s/g, ''), key: $('kKey').value.replace(/\s/g, ''), token: $('kTok').value.replace(/\s/g, '')};
+  if (!/^https:\/\/.+/.test(k.url) || !k.key || k.token.length < 32){ $('kFout').textContent = 'Vul alle drie de velden volledig in.'; return; }
+  $('kFout').textContent = 'Verbinding testen…';
+  var oud = koppeling; koppeling = k;
+  rpc('scherm_overzicht', {p_token: k.token, p_dagen: 8}).then(function(d){
+    try { localStorage.setItem(OPSLAG, JSON.stringify(k)); } catch (err) {}
+    demo = false; data = d; sluit('ovKoppel'); zetStatus('Gekoppeld'); melding(storingTekst(d.storingen)); teken();
+  }).catch(function(err){ koppeling = oud; $('kFout').textContent = 'Lukt niet: ' + err.message; });
+};
+
+/* Klok, verversen, nachtstand */
+var wakkerTot = 0;
+function tik(){
+  var n = new Date();
+  $('klok').textContent = tijd(n);
+  $('datum').textContent = DAGEN[n.getDay()] + ' ' + n.getDate() + ' ' + MAANDEN[n.getMonth()];
+  var min = n.getHours() * 60 + n.getMinutes();
+  $('nacht').className = 'nacht' + ((min >= 22 * 60 || min < 6 * 60 + 30) && Date.now() > wakkerTot ? ' aan' : '');
+  if (n.getHours() === 4 && n.getMinutes() < 1 && !demo) location.reload();
+}
+$('nacht').onclick = function(){ wakkerTot = Date.now() + 2 * 60 * 1000; tik(); };
+var vorigeDag = sleutel(vandaag());
+setInterval(function(){ tik(); var d = sleutel(vandaag()); if (d !== vorigeDag){ vorigeDag = d; teken(); } }, 15000);
+setInterval(laad, 2 * 60 * 1000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) laad(); });
+tik(); laad();
+}
+</script>
+</body>
+</html>
