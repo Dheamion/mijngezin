@@ -239,7 +239,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
       <div class="wk" id="weekend" hidden></div>
       <div class="wk" id="dagen" hidden></div>
       <div class="kids" id="kids"></div>
-      <div class="meta"><span id="status">Laden…</span><button class="gear" id="btnKoppel" type="button">Koppelen</button></div>
+      <div class="meta"><span id="status">Laden…</span><button class="gear" id="btnKoppel" type="button">Instellingen</button></div>
     </div>
     <div class="side-knoppen">
       <button class="btn" id="btnNieuw" type="button">+ Taak</button>
@@ -315,9 +315,42 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   </div>
 </div>
 
+<div class="ov" id="ovAgendas" role="dialog" aria-modal="true" aria-labelledby="tAgendas">
+  <div class="pnl">
+    <h3 id="tAgendas">Agenda's beheren</h3>
+    <form id="fCode" autocomplete="off">
+      <div class="hulp">Vul de beheercode in om agenda's toe te voegen of te verwijderen. De code wordt niet bewaard.</div>
+      <label for="bCode">Beheercode</label>
+      <input type="password" id="bCode" autocapitalize="off" spellcheck="false" autocomplete="off">
+      <div class="fout" id="bFout"></div>
+      <div class="acties"><button class="btn2" type="button" id="bSluit">Sluiten</button><button class="btn" type="submit">Verder</button></div>
+    </form>
+    <div id="bLijstBlok" hidden>
+      <div id="bLijst"></div>
+      <div class="fout" id="bLijstFout"></div>
+      <div class="acties"><button class="btn2" type="button" id="bMicrosoft" style="margin-left:0">+ Microsoft-agenda</button><button class="btn2" type="button" id="bExtern">+ Externe app</button><button class="btn" type="button" id="bKlaar" style="margin-left:auto">Klaar</button></div>
+    </div>
+    <form id="fBron" autocomplete="off" hidden>
+      <div class="hulp" id="brHulp"></div>
+      <label for="brNaam">Naam op het scherm</label>
+      <input type="text" id="brNaam" maxlength="60" required>
+      <label for="brUrl">Abonneerlink</label>
+      <input type="text" id="brUrl" placeholder="https://…" autocapitalize="off" spellcheck="false" autocomplete="off" required>
+      <div class="hulp">De link wordt veilig opgeslagen en is daarna niet meer op te vragen.</div>
+      <label>Voor wie</label><div class="keus" id="kBrWie"></div>
+      <div class="fout" id="brFout"></div>
+      <div class="acties"><button class="btn2" type="button" id="brTerug">Terug</button><button class="btn" type="submit">Toevoegen</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="ov" id="ovKoppel" role="dialog" aria-modal="true" aria-labelledby="tKoppel">
   <form class="pnl" id="fKoppel" autocomplete="off">
-    <h3 id="tKoppel">Scherm koppelen</h3>
+    <h3 id="tKoppel">Instellingen</h3>
+    <div class="lbl">Agenda's</div>
+    <div class="hulp">Koppel een Microsoft-agenda of een externe app zoals Social Schools. Afspraken daaruit verschijnen vanzelf op het scherm. Hiervoor is de beheercode nodig.</div>
+    <button class="btn2" type="button" id="kAgendas" style="margin-top:10px">Agenda's beheren</button>
+    <div class="lbl" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">Scherm koppelen</div>
     <div class="hulp">Makkelijkst: scan met de camera een QR-code van koppelen.html, of plak hieronder de koppel-link. Handmatig kan ook: project-URL en publishable key staan in Supabase onder Project Settings → API Keys. Het scherm-token vraag je op met: select token from schermen; Ze worden alleen op dit apparaat bewaard.</div>
     <label for="kLink">Koppel-link plakken <span style="color:var(--gedempt)">(vult de velden hieronder)</span></label>
     <input type="text" id="kLink" placeholder="https://…#koppel=…" autocapitalize="off" spellcheck="false">
@@ -480,7 +513,7 @@ function vanSchool(a){ return a.bron_type === 'school_ical' || a.bron_type === '
 function rijAfspraak(a){
   var s = ts(a.start), k = kindVan(a.kind_id);
   var t = a.hele_dag ? '<div class="t hd">hele dag</div>' : '<div class="t">' + tijd(s) + '</div>';
-  var bron = vanSchool(a) ? '<span class="pil p-parro">' + SCHOOL + '</span>' : '<span>' + esc(a.bron || '') + '</span>';
+  var bron = vanSchool(a) ? '<span class="pil p-parro">' + esc(a.bron || SCHOOL) + '</span>' : '<span>' + esc(a.bron || '') + '</span>';
   var extra = (a.locatie ? '<span>' + esc(a.locatie) + '</span>' : '') + (a.beschrijving ? '<span class="pil p-overig">Notitie</span>' : '');
   return '<button type="button" class="it afspr" data-afspraak="' + esc(a.id) + '">' + t + '<div class="b"><div class="ti">' + esc(a.titel) + '</div><div class="sub">' + kindLabel(k) + bron + extra + '</div></div></button>';
 }
@@ -603,6 +636,84 @@ $('gLijst').onclick = function(e){
     .catch(function(err){ $('gFout').textContent = 'Wijzigen mislukt: ' + err.message; });
 };
 
+/* ---------- Agenda's beheren (scherm-token + beheercode) ---------- */
+// Een gekoppelde agenda is een abonneerlink (ICS). De server haalt die elk kwartier op.
+// De beheercode staat alleen in het geheugen zolang dit venster open is.
+var beheerCode = '', bronType = '', bronTimer = null;
+var BRONSOORT = {microsoft_ical: 'Microsoft', school_ical: 'Externe app', ical: 'Agenda-link', lokaal: 'Eigen agenda'};
+function beheer(naam, args){
+  args.p_token = koppeling.token; args.p_code = beheerCode;
+  return rpc(naam, args).then(function(j){ if (j && j.fout) throw new Error(j.fout); return j; });
+}
+function toonBeheer(deel){ $('fCode').hidden = deel !== 'code'; $('bLijstBlok').hidden = deel !== 'lijst'; $('fBron').hidden = deel !== 'bron'; }
+function tekenBronnen(lijst){
+  $('bLijst').innerHTML = lijst.length ? lijst.map(function(b){
+    var k = kindVan(b.kind_id), eigen = b.type === 'lokaal';
+    var stand = eigen ? 'Afspraken die je op het scherm toevoegt'
+      : b.fout ? 'Lukt niet: ' + b.fout
+      : b.laatst_gelukt ? 'Bijgewerkt ' + DAGEN[ts(b.laatst_gelukt).getDay()] + ' ' + tijd(ts(b.laatst_gelukt)) + ' · ' + b.aantal + (b.aantal === 1 ? ' afspraak' : ' afspraken')
+      : 'Wordt opgehaald…';
+    return '<div class="dagrij"><div class="dn">' + esc(b.naam) + ' <span class="pil p-overig">' + esc(BRONSOORT[b.type] || b.type) + '</span>' + (k ? ' ' + kindLabel(k) : '') +
+      '<small' + (b.fout ? '' : ' style="color:var(--gedempt)"') + '>' + esc(stand) + '</small></div>' +
+      (eigen ? '' : '<button type="button" class="btn-rood" style="margin:0 0 0 8px" data-weg="' + esc(b.id) + '">Verwijderen</button>') + '</div>';
+  }).join('') : '<div class="leeg">Nog geen agenda\'s.</div>';
+}
+function laadBronnen(){
+  return beheer('scherm_beheer_bronnen', {}).then(function(j){
+    var lijst = j.bronnen || [];
+    tekenBronnen(lijst); toonBeheer('lijst');
+    // Net toegevoegd: even later nog eens kijken of het ophalen klaar is.
+    clearTimeout(bronTimer);
+    var wacht = lijst.filter(function(b){ return b.type !== 'lokaal' && !b.fout && !b.laatst_gelukt; }).length;
+    if (wacht) bronTimer = setTimeout(function(){ if (beheerCode && !$('bLijstBlok').hidden) laadBronnen().catch(function(){}); }, 6000);
+  });
+}
+function openAgendas(){
+  sluit('ovKoppel');
+  if (demo || !koppeling){ melding('Agenda\'s beheren kan pas als het scherm gekoppeld is.'); return; }
+  beheerCode = ''; $('bCode').value = ''; $('bFout').textContent = ''; $('bLijstFout').textContent = '';
+  toonBeheer('code'); $('ovAgendas').className = 'ov open'; setTimeout(function(){ $('bCode').focus(); }, 50);
+}
+function sluitAgendas(){ beheerCode = ''; clearTimeout(bronTimer); $('bCode').value = ''; $('brUrl').value = ''; sluit('ovAgendas'); laad(); }
+function openBron(type){
+  bronType = type; keuze.bronwie = '';
+  $('brNaam').value = type === 'microsoft_ical' ? 'Outlook' : 'Social Schools'; $('brUrl').value = ''; $('brFout').textContent = '';
+  $('brHulp').innerHTML = type === 'microsoft_ical'
+    ? '<b>Microsoft-agenda</b><br>Open Outlook op het web → Instellingen → Agenda → Gedeelde agenda\'s → Een agenda publiceren. Kies de agenda en wat zichtbaar mag zijn, klik op Publiceren en kopieer de <b>ICS-link</b> (niet de HTML-link). Bij een werkaccount kan de beheerder dit hebben uitgezet.'
+    : '<b>Externe app</b><br>Zoek in de app de link om de agenda in je eigen agenda te zetten en plak die hier. Bij Social Schools staat die bij de agenda onder Koppelen of Abonneren.';
+  knoppen('kBrWie', [['', 'Iedereen']].concat((data.kinderen || []).map(function(k){ return [k.id, k.naam]; })), 'bronwie');
+  toonBeheer('bron'); setTimeout(function(){ $('brUrl').focus(); }, 50);
+}
+$('kAgendas').onclick = openAgendas;
+$('bSluit').onclick = sluitAgendas;
+$('bKlaar').onclick = sluitAgendas;
+$('bMicrosoft').onclick = function(){ openBron('microsoft_ical'); };
+$('bExtern').onclick = function(){ openBron('school_ical'); };
+$('brTerug').onclick = function(){ $('brUrl').value = ''; toonBeheer('lijst'); };
+$('fCode').onsubmit = function(e){
+  e.preventDefault();
+  beheerCode = $('bCode').value; $('bCode').value = '';
+  if (!beheerCode){ $('bFout').textContent = 'Vul de beheercode in.'; return; }
+  $('bFout').textContent = 'Controleren…';
+  laadBronnen().then(function(){ $('bFout').textContent = ''; })
+    .catch(function(err){ beheerCode = ''; $('bFout').textContent = err.message; });
+};
+$('fBron').onsubmit = function(e){
+  e.preventDefault();
+  $('brFout').textContent = 'Toevoegen…';
+  beheer('scherm_beheer_bron_toevoegen', {p_naam: $('brNaam').value, p_type: bronType, p_url: $('brUrl').value.replace(/\s/g, ''), p_kind: keuze.bronwie || null})
+    .then(function(){ $('brUrl').value = ''; $('bLijstFout').textContent = ''; return laadBronnen(); })
+    .catch(function(err){ $('brFout').textContent = err.message; });
+};
+$('bLijst').onclick = function(e){
+  var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-weg')) return;
+  if (!b.hasAttribute('data-zeker')){ b.setAttribute('data-zeker', '1'); b.textContent = 'Zeker weten?'; return; }
+  $('bLijstFout').textContent = '';
+  beheer('scherm_beheer_bron_verwijderen', {p_bron: b.getAttribute('data-weg')})
+    .then(laadBronnen)
+    .catch(function(err){ $('bLijstFout').textContent = 'Verwijderen mislukt: ' + err.message; });
+};
+
 /* ---------- Acties ---------- */
 function vindTaak(id){ var ts_ = data.taken || []; for (var i = 0; i < ts_.length; i++) if (ts_[i].id === id) return ts_[i]; return null; }
 document.addEventListener('click', function(e){
@@ -709,7 +820,7 @@ function wanneerTekst(a){
 function toonAfspraak(id){
   var a = (data.afspraken || []).filter(function(x){ return x.id === id; })[0]; if (!a) return;
   var k = kindVan(a.kind_id);
-  $('dBron').textContent = (vanSchool(a) ? SCHOOL : (a.bron || 'Agenda'));
+  $('dBron').textContent = a.bron || (vanSchool(a) ? SCHOOL : 'Agenda');
   $('dTitel').textContent = a.titel;
   $('dInhoud').innerHTML = '<dt>Wanneer</dt><dd>' + esc(wanneerTekst(a)) + '</dd>' +
     (a.locatie ? '<dt>Waar</dt><dd>' + linkjes(a.locatie) + '</dd>' : '') +
@@ -787,6 +898,7 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape' && e.keyCode !== 27) return;
   if ($('sideExtra').className.indexOf('open') >= 0){ menu(false); return; }
+  if ($('ovAgendas').className.indexOf('open') >= 0){ sluitAgendas(); return; }
   var ovs = ['ovNieuw', 'ovDetail', 'ovAfspraak', 'ovDagen', 'ovKoppel'];
   for (var i = 0; i < ovs.length; i++) if ($(ovs[i]).className.indexOf('open') >= 0) sluit(ovs[i]);
 });
