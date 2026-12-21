@@ -677,12 +677,14 @@ function openAgendas(){
 function sluitAgendas(){ beheerCode = ''; clearTimeout(bronTimer); $('bCode').value = ''; $('brUrl').value = ''; sluit('ovAgendas'); laad(); }
 function openBron(type){
   bronType = type; keuze.bronwie = '';
-  $('brNaam').value = type === 'microsoft_ical' ? 'Outlook' : 'Social Schools'; $('brUrl').value = ''; $('brFout').textContent = '';
+  var ms = type === 'microsoft_ical';
+  $('brNaam').value = ms ? 'Outlook' : ''; $('brNaam').placeholder = ms ? '' : 'Bijvoorbeeld Social Schools, Gmail of Sportclub';
+  $('brUrl').value = ''; $('brFout').textContent = '';
   $('brHulp').innerHTML = type === 'microsoft_ical'
     ? '<b>Microsoft-agenda</b><br>Open Outlook op het web → Instellingen → Agenda → Gedeelde agenda\'s → Een agenda publiceren. Kies de agenda en wat zichtbaar mag zijn, klik op Publiceren en kopieer de <b>ICS-link</b> (niet de HTML-link). Bij een werkaccount kan de beheerder dit hebben uitgezet.'
-    : '<b>Externe app</b><br>Zoek in de app de link om de agenda in je eigen agenda te zetten en plak die hier. Bij Social Schools staat die bij de agenda onder Koppelen of Abonneren.';
+    : '<b>Externe app</b><br>Geef de agenda een eigen naam; die staat straks bij de afspraken op het scherm. Zoek in de app de link om de agenda in je eigen agenda te zetten en plak die hier. Bij Social Schools staat die bij de agenda onder Koppelen of Abonneren.';
   knoppen('kBrWie', [['', 'Iedereen']].concat((data.kinderen || []).map(function(k){ return [k.id, k.naam]; })), 'bronwie');
-  toonBeheer('bron'); setTimeout(function(){ $('brUrl').focus(); }, 50);
+  toonBeheer('bron'); setTimeout(function(){ $(ms ? 'brUrl' : 'brNaam').focus(); }, 50);
 }
 $('kAgendas').onclick = openAgendas;
 $('bSluit').onclick = sluitAgendas;
@@ -748,7 +750,7 @@ document.addEventListener('click', function(e){
 /* Nieuwe taak */
 var keuze = {wie: null, wanneer: 'vandaag', soort: 'overig'};
 function knoppen(houder, opties, sleutelNaam){
-  $(houder).innerHTML = opties.map(function(o){ return '<button type="button" data-k="' + esc(o[0]) + '" class="' + (keuze[sleutelNaam] === o[0] ? 'aan' : '') + '">' + esc(o[1]) + '</button>'; }).join('');
+  $(houder).innerHTML = opties.map(function(o){ return '<button type="button" data-k="' + esc(o[0]) + '" class="' + ((keuze[sleutelNaam] == null ? '' : keuze[sleutelNaam]) === o[0] ? 'aan' : '') + '">' + esc(o[1]) + '</button>'; }).join('');
   $(houder).onclick = function(e){
     var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-k')) return;
     var w = b.getAttribute('data-k'); keuze[sleutelNaam] = w === '' ? null : w;
