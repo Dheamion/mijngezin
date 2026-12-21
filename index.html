@@ -186,6 +186,37 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .mnd-meer{display:block;border:0;background:none;font-size:12px;color:var(--gedempt);padding:0 6px;font-weight:600}
 @media screen and (max-width:700px){.agenda{height:75vh}.bar-nav{margin-left:0}.ag-goot{width:40px}}
 
+/* Dagen dat de kinderen er zijn: band boven de dag in de agendaweergave */
+.st-ja,.st-avond{background-size:100% 4px;background-repeat:no-repeat}
+.st-ja{background-image:linear-gradient(var(--groen),var(--groen))}
+.st-avond{background-image:linear-gradient(90deg,rgba(42,157,143,0) 50%,var(--groen) 50%)}
+.ag-bij{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin:0 0 3px 2px;background:var(--groen);color:var(--creme);border:1px solid var(--groen);white-space:nowrap}
+.ag-bij.avond{background:none;color:#145249}
+.mnd-legenda{flex:none;font-size:12px;color:var(--gedempt);padding:4px 6px 0}
+.mnd-legenda i{display:inline-block;width:22px;height:4px;margin:0 5px 2px 10px;vertical-align:middle}
+.ag-kol[data-vak],.mnd-dag[data-vak]{cursor:pointer}
+
+/* Nu en straks, tas-check en snelle invoer */
+.nu-rij{display:flex;align-items:center;flex-wrap:wrap;background:var(--glas-geel);border:1px solid rgba(255,255,255,.6);color:var(--tekst);border-radius:22px;padding:6px 16px;margin-bottom:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--schaduw)}
+.nu-tekst{flex:1;min-width:240px;font-size:24px;font-weight:700;line-height:1.2;padding:4px 12px 4px 0}
+.nu-tekst small{display:block;font-size:15px;font-weight:500;color:#5A4410;margin-top:1px}
+.nu-tekst .over{color:#8A2D17}
+.tas{display:flex;align-items:center;flex-wrap:wrap}
+.tas .lbl{color:#5A4410;margin-right:8px}
+.chip{min-height:40px;border-radius:999px;border:1px solid rgba(31,51,60,.18);background:rgba(255,255,255,.6);padding:0 14px;margin:3px 6px 3px 0;font-weight:600;font-size:15px;color:var(--tekst)}
+.chip:active{background:rgba(255,255,255,.9)}
+.chip.klaar{background:var(--groen);border-color:var(--groen);color:var(--creme)}
+.chip.dag{background:var(--geel);border-color:var(--geel)}
+.invoer{display:flex;align-items:center;flex-wrap:wrap;border-radius:22px;padding:5px 10px;margin-bottom:14px}
+.invoer form{display:flex;flex:1 1 300px;margin:3px 10px 3px 0}
+#snel{max-width:100%}
+.invoer input{flex:1;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);padding:0 16px;font-size:16px;box-shadow:inset 0 1px 3px rgba(31,51,60,.08)}
+.invoer form button{margin-left:6px;min-height:42px}
+.herken{width:100%;font-size:14px;color:var(--gedempt);padding:2px 8px 4px}
+.weer{font-size:18px;font-weight:600;color:var(--creme);margin-top:12px}
+.weer small{display:block;font-size:14px;font-weight:500;color:var(--licht-gedempt)}
+
 /* Vensters (melkglas, hier wél vervagen) */
 .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(14,30,36,.42);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
 .ov.open{display:flex}
@@ -211,8 +242,12 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .detail a,.pnl a{color:var(--link)}
 
 /* Nachtstand */
-.nacht{position:fixed;top:0;left:0;right:0;bottom:0;background:#08161B;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:40}
-.nacht.aan{opacity:.85;pointer-events:auto}
+.nacht{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,22,27,.93);opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:40;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:rgba(251,246,234,.5);padding:24px}
+.nacht.aan{opacity:1;pointer-events:auto}
+.nacht-klok{font-size:130px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.nacht-tekst{font-size:26px;margin-top:16px;line-height:1.3}
+.nacht-tekst small{display:block;font-size:16px;margin-top:22px;opacity:.7}
 @media (prefers-reduced-motion:reduce){.nacht{transition:none}}
 @media (prefers-reduced-transparency:reduce){
   .glas-donker,.side .wk{background:#24434F}.glas-melk,.pnl{background:#F6EEDB}.voorstel{background:#EFD28A}
@@ -234,6 +269,8 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   .tijdblok{display:flex;align-items:baseline;margin-left:22px}
   .klok{font-size:30px;margin:0}
   .datum{font-size:16px;margin:0 0 0 10px}
+  .weer{font-size:16px;margin:0 0 0 14px;white-space:nowrap}.weer small{display:none}
+  .nu-tekst{font-size:21px}.nu-rij,.invoer{margin-bottom:12px}
   .side-knoppen{margin-left:auto;display:flex;align-items:center}
   .side-knoppen .btn,.side-knoppen .btn-donker{width:auto;margin:0 0 0 8px;min-height:44px;font-size:16px;padding:0 16px}
   .hamburger{display:flex;align-items:center;justify-content:center;width:48px;height:44px;margin-left:8px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:var(--creme)}
@@ -263,6 +300,11 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   .wm{font-size:23px}
   .tijdblok{margin-left:auto}
   .klok{font-size:24px}.datum{display:none}
+  .weer{font-size:14px;margin-left:8px}
+  .nacht-klok{font-size:84px}.nacht-tekst{font-size:20px}
+  /* Telefoon: invoeren staat bovenaan */
+  #top{display:flex;flex-direction:column}
+  .tel #invoer{order:-2}.tel #nuRij{order:-1}
   .side-knoppen{order:5;width:100%;margin:10px 0 0}
   .side-knoppen .btn,.side-knoppen .btn-donker{flex:1;margin:0 0 0 8px}
   .side-knoppen .btn{margin-left:0}
@@ -279,7 +321,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 <div class="app">
   <aside class="side glas-donker" id="side">
     <div class="merk"><div class="label">Gezinsplanner</div><div class="wm">Mijn<b>Gezin</b></div></div>
-    <div class="tijdblok"><div class="klok" id="klok">--:--</div><div class="datum" id="datum"></div></div>
+    <div class="tijdblok"><div class="klok" id="klok">--:--</div><div class="datum" id="datum"></div><div class="weer" id="weer" hidden></div></div>
     <div class="side-extra" id="sideExtra">
       <div class="wk" id="weekend" hidden></div>
       <div class="wk" id="dagen" hidden></div>
@@ -295,10 +337,16 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     </button>
   </aside>
   <main class="main">
-    <div>
+    <div id="top">
       <div class="melding glas-melk" id="melding" hidden></div>
       <div id="voorstellen"></div>
-      <div class="bar glas-melk">
+      <div class="nu-rij" id="nuRij" hidden><div class="nu-tekst" id="nuTekst"></div><div class="tas" id="tas"></div></div>
+      <div class="invoer glas-melk" id="invoer" hidden>
+        <form id="fSnel" autocomplete="off"><input type="text" id="sRegel" maxlength="200" placeholder="Typ: morgen 15:30 tandarts" aria-label="Snel een taak toevoegen" enterkeyhint="done"><button class="btn2" type="submit">Toevoegen</button></form>
+        <div id="snel"></div>
+        <div class="herken" id="sHerken" hidden></div>
+      </div>
+      <div class="bar glas-melk" id="bar">
         <div class="keus" id="kWeergave"></div>
         <div class="bar-nav" id="barNav" hidden><button class="btn2" type="button" id="agVandaag">Vandaag</button><button class="btn2" type="button" id="agTerug" aria-label="Vorige">‹</button><button class="btn2" type="button" id="agVerder" aria-label="Volgende">›</button><span class="bar-titel" id="agTitel"></span></div>
       </div>
@@ -321,10 +369,11 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <label>Voor wie</label><div class="keus" id="kWie"></div>
     <label>Wanneer</label><div class="keus" id="kWanneer"></div>
     <input type="date" id="nDatum" hidden>
-    <label for="nTijd">Tijd <span style="color:var(--gedempt)">(mag leeg blijven)</span></label>
-    <div class="tijden"><input type="time" id="nTijd"><button class="btn2" type="button" id="nTijdWis" style="margin-left:10px">Geen tijd</button></div>
+    <div id="nTijdBlok"><label for="nTijd">Tijd <span style="color:var(--gedempt)">(mag leeg blijven)</span></label>
+    <div class="tijden"><input type="time" id="nTijd"><button class="btn2" type="button" id="nTijdWis" style="margin-left:10px">Geen tijd</button></div></div>
+    <div id="nHerhaalBlok"><label>Herhalen</label><div class="keus" id="kHerhaal"></div></div>
     <label>Soort</label><div class="keus" id="kSoort"></div>
-    <label>Belangrijk <span style="color:var(--gedempt)">(knippert rood tot de taak is afgevinkt)</span></label><div class="keus" id="kBelang"></div>
+    <div id="nBelangBlok"><label>Belangrijk <span style="color:var(--gedempt)">(knippert rood tot de taak is afgevinkt)</span></label><div class="keus" id="kBelang"></div></div>
     <div class="fout" id="nFout"></div>
     <div class="acties"><button class="btn-rood" type="button" id="nVerwijder" hidden>Verwijderen</button><button class="btn2" type="button" id="nAnnuleer">Annuleren</button><button class="btn" type="submit" id="nOpslaan">Toevoegen</button></div>
   </form>
@@ -405,12 +454,90 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   </div>
 </div>
 
+<div class="ov" id="ovVak" role="dialog" aria-modal="true" aria-labelledby="vTitel">
+  <div class="pnl" style="max-width:420px">
+    <div class="lbl" style="color:var(--gedempt)">Toevoegen op</div>
+    <h3 id="vTitel" style="margin-top:6px"></h3>
+    <div class="acties" style="margin-top:8px"><button class="btn2" type="button" id="vAnnuleer" style="margin-left:0;margin-right:auto">Annuleren</button><button class="btn2" type="button" id="vAfspraak">+ Afspraak</button><button class="btn" type="button" id="vTaak">+ Taak</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ovOpties" role="dialog" aria-modal="true" aria-labelledby="tOpties">
+  <div class="pnl" style="max-width:640px">
+    <h3 id="tOpties">Modules</h3>
+    <div id="oLijstBlok">
+      <div class="hulp">Zet aan wat je wilt gebruiken en uit wat je niet nodig hebt. De keuze geldt voor alle schermen van dit huishouden.</div>
+      <div id="oLijst" style="margin-top:12px"></div>
+      <div class="fout" id="oFout"></div>
+      <div class="acties"><button class="btn" type="button" id="oKlaar">Klaar</button></div>
+    </div>
+    <form id="fTas" autocomplete="off" hidden>
+      <div class="hulp"><b>Tas-check</b><br>Vul per dag in wat er mee moet, met een komma ertussen. Bijvoorbeeld: gymtas, fruit, bibliotheekboek. Op die dag staat het als afvinklijstje bovenaan het scherm.</div>
+      <div id="taVelden"></div>
+      <div class="fout" id="taFout"></div>
+      <div class="acties"><button class="btn2" type="button" data-terug="1">Terug</button><button class="btn" type="submit">Opslaan</button></div>
+    </form>
+    <form id="fSnelk" autocomplete="off" hidden>
+      <div class="hulp"><b>Snelknoppen</b><br>Taken die je vaak toevoegt. Eén per regel, maximaal 12. Eén tik op de knop zet de taak op vandaag of morgen.</div>
+      <label for="skTekst">Knoppen</label>
+      <textarea id="skTekst" maxlength="800" style="min-height:190px"></textarea>
+      <div class="fout" id="skFout"></div>
+      <div class="acties"><button class="btn2" type="button" data-terug="1">Terug</button><button class="btn" type="submit">Opslaan</button></div>
+    </form>
+    <form id="fWeer" autocomplete="off" hidden>
+      <div class="hulp"><b>Weer</b><br>Vul een plaats in. De plaatsnaam gaat naar de weerdienst Open-Meteo om de plek op te zoeken; daarna vraagt het scherm elk half uur het weer voor die plek op. Verder wordt er niets meegestuurd.</div>
+      <label for="wePlaats">Plaats</label>
+      <input type="text" id="wePlaats" maxlength="60" placeholder="Bijvoorbeeld Utrecht">
+      <div class="hulp" id="weNu"></div>
+      <div class="keus" id="weUit" style="margin-top:10px"></div>
+      <div class="fout" id="weFout"></div>
+      <div class="acties"><button class="btn2" type="button" data-terug="1">Terug</button><button class="btn2" type="button" id="weWis">Plaats wissen</button><button class="btn" type="submit">Zoeken</button></div>
+    </form>
+    <form id="fNacht" autocomplete="off" hidden>
+      <div class="hulp"><b>Nachtstand</b><br>Tussen deze tijden wordt het scherm donker en toont het alleen de klok en het eerste punt van de volgende dag. Eén tik maakt het scherm twee minuten wakker.</div>
+      <label>Donker van – tot</label>
+      <div class="tijden"><input type="time" id="naVan" aria-label="Van"><span>tot</span><input type="time" id="naTot" aria-label="Tot"></div>
+      <div class="fout" id="naFout"></div>
+      <div class="acties"><button class="btn2" type="button" data-terug="1">Terug</button><button class="btn" type="submit">Opslaan</button></div>
+    </form>
+    <div id="oHerhaalBlok" hidden>
+      <div class="hulp"><b>Herhalende taken</b><br>Deze taken komen elke week vanzelf terug op de gekozen dagen. Afvinken doe je per keer.</div>
+      <div id="hrLijst" style="margin-top:10px"></div>
+      <div class="fout" id="hrLijstFout"></div>
+      <div class="acties"><button class="btn2" type="button" data-terug="1" style="margin-left:0;margin-right:auto">Terug</button><button class="btn" type="button" id="hrNieuw">+ Herhalende taak</button></div>
+    </div>
+    <form id="fHerhaal" autocomplete="off" hidden>
+      <label for="hrTitel">Wat moet er gebeuren?</label>
+      <input type="text" id="hrTitel" maxlength="200" placeholder="Bijv. container buiten zetten" required>
+      <label>Op welke dagen</label><div class="keus" id="kHrDagen"></div>
+      <label for="hrTijd">Tijd <span style="color:var(--gedempt)">(mag leeg blijven)</span></label>
+      <div class="tijden"><input type="time" id="hrTijd"><button class="btn2" type="button" id="hrTijdWis" style="margin-left:10px">Geen tijd</button></div>
+      <label>Voor wie</label><div class="keus" id="kHrWie"></div>
+      <label>Soort</label><div class="keus" id="kHrSoort"></div>
+      <label>Belangrijk</label><div class="keus" id="kHrBelang"></div>
+      <div class="fout" id="hrFout"></div>
+      <div class="acties"><button class="btn2" type="button" id="hrTerug">Terug</button><button class="btn" type="submit">Opslaan</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="ov" id="ovKoppel" role="dialog" aria-modal="true" aria-labelledby="tKoppel">
   <form class="pnl" id="fKoppel" autocomplete="off">
     <h3 id="tKoppel">Instellingen</h3>
+    <div class="lbl">Modules</div>
+    <div class="hulp">Bepaal zelf welke onderdelen het scherm laat zien, zoals het weer, de tas-check, de agendaweergaven en de nachtstand.</div>
+    <button class="btn2" type="button" id="kModules" style="margin-top:10px">Modules aan of uit zetten</button>
+    <div id="kAgendaBlok" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">
     <div class="lbl">Agenda's</div>
     <div class="hulp">Koppel een Microsoft-agenda of een externe app zoals Social Schools. Afspraken daaruit verschijnen vanzelf op het scherm. Hiervoor is de beheercode nodig.</div>
     <button class="btn2" type="button" id="kAgendas" style="margin-top:10px">Agenda's beheren</button>
+    </div>
+    <div id="kTelBlok" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">
+    <div class="lbl">Op je telefoon</div>
+    <div class="hulp">Open de koppel-link op je telefoon om onderweg taken toe te voegen; invoeren staat daar bovenaan. De link geeft toegang tot dit scherm: deel hem alleen met gezinsleden.</div>
+    <button class="btn2" type="button" id="kKopieer" style="margin-top:10px">Koppel-link kopiëren</button>
+    <div class="hulp" id="kKopieerUit"></div>
+    </div>
     <div class="lbl" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">Scherm koppelen</div>
     <div class="hulp">Makkelijkst: scan met de camera een QR-code van koppelen.html, of plak hieronder de koppel-link. Handmatig kan ook: project-URL en publishable key staan in Supabase onder Project Settings → API Keys. Het scherm-token vraag je op met: select token from schermen; Ze worden alleen op dit apparaat bewaard.</div>
     <label for="kLink">Koppel-link plakken <span style="color:var(--gedempt)">(vult de velden hieronder)</span></label>
@@ -434,7 +561,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   </div>
 </div>
 
-<div class="nacht" id="nacht"></div>
+<div class="nacht" id="nacht"><div class="nacht-klok" id="nachtKlok"></div><div class="nacht-tekst" id="nachtTekst"></div></div>
 
 <script>
 {
@@ -540,16 +667,18 @@ function rpc(naam, args){
 function laad(){
   if (demo){
     if (!voorbeeld){ zetStatus('Niet gekoppeld'); $('ovStart').className = 'ov open'; return Promise.resolve(); }
-    if (!data) data = demoData(); zetStatus('Voorbeeldgegevens'); teken(); return Promise.resolve();
+    if (!data) data = demoData(); zetStatus('Voorbeeldgegevens'); pasModulesToe(); teken(); tik(); return Promise.resolve();
   }
   if (bezig) return Promise.resolve();
   bezig = true;
-  return rpc('scherm_overzicht', {p_token: koppeling.token, p_dagen: 8})
+  // Eerst de opties (welke modules aan staan), dan zo nodig de herhalende taken bijwerken, dan het overzicht.
+  return laadOpties().then(herhaalBijwerken)
+    .then(function(){ return rpc('scherm_overzicht', {p_token: koppeling.token, p_dagen: 8}); })
     .then(function(d){
       data = d; zetStatus('Bijgewerkt ' + tijd(new Date()));
       var m = storingTekst(d.storingen);
       if (welkomTonen) m = 'Gekoppeld via de QR-code. Zet deze pagina nu op het beginscherm: Delen → Zet op beginscherm. ' + m;
-      melding(m); teken();
+      melding(m); pasModulesToe(); teken(); tik(); laadWeer();
     })
     .catch(function(e){ zetStatus('Geen verbinding'); melding('Kan Supabase niet bereiken (' + e.message + '). Laatste gegevens blijven staan.'); if (data) teken(); })
     .then(function(){ bezig = false; return laadAgenda(); });
@@ -576,14 +705,15 @@ function rijAfspraak(a){
   var t = a.hele_dag ? '<div class="t hd">hele dag</div>' : '<div class="t">' + tijd(s) + '</div>';
   var bron = vanSchool(a) ? '<span class="pil p-parro">' + bolletje(a.bron_kleur) + esc(a.bron || SCHOOL) + '</span>' : '<span>' + bolletje(a.bron_kleur) + esc(a.bron || '') + '</span>';
   var extra = (a.locatie ? '<span>' + esc(a.locatie) + '</span>' : '') + (a.beschrijving ? '<span class="pil p-overig">Notitie</span>' : '');
-  var bel = a.belangrijk ? '<span class="pil p-belangrijk">Belangrijk</span>' : '';
-  return '<button type="button" class="it afspr' + (a.belangrijk ? ' belangrijk' : '') + '" data-afspraak="' + esc(a.id) + '">' + t + '<div class="b"><div class="ti">' + esc(a.titel) + '</div><div class="sub">' + bel + kindLabel(k) + bron + extra + '</div></div></button>';
+  var bel = isBel(a) ? '<span class="pil p-belangrijk">Belangrijk</span>' : '';
+  return '<button type="button" class="it afspr' + (isBel(a) ? ' belangrijk' : '') + '" data-afspraak="' + esc(a.id) + '">' + t + '<div class="b"><div class="ti">' + esc(a.titel) + '</div><div class="sub">' + bel + kindLabel(k) + bron + extra + '</div></div></button>';
 }
 function rijTaak(t, opties){
   opties = opties || {};
   var k = kindVan(t.kind_id), laat = !t.gedaan && t.datum && t.datum < sleutel(vandaag());
-  var bel = !!t.belangrijk && !t.gedaan;
-  var pillen = (bel ? '<span class="pil p-belangrijk">Belangrijk</span>' : '') + (laat ? '<span class="pil p-laat">Te laat</span>' : '') + '<span class="pil p-' + esc(t.categorie) + '">' + esc(CAT[t.categorie] || t.categorie) + '</span>';
+  var bel = isBel(t) && !t.gedaan;
+  var pillen = (bel ? '<span class="pil p-belangrijk">Belangrijk</span>' : '') + (laat ? '<span class="pil p-laat">Te laat</span>' : '') + '<span class="pil p-' + esc(t.categorie) + '">' + esc(CAT[t.categorie] || t.categorie) + '</span>' +
+    (t.bron === 'herhaling' ? '<span class="pil p-overig">Herhaalt</span>' : '');
   return '<button type="button" class="it taak' + (t.gedaan ? ' gedaan' : '') + (bel ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '" aria-pressed="' + (t.gedaan ? 'true' : 'false') + '">' +
     '<span class="vink" data-vink="1" title="Afvinken"><span class="chk" aria-hidden="true"></span></span><div class="b"><div class="ti">' + esc(t.titel) + '</div>' +
     (opties.kort ? '' : '<div class="sub">' + (t.tijd ? '<span>' + esc(String(t.tijd).slice(0, 5)) + '</span>' : '') + pillen + kindLabel(k) + '</div>') + '</div></button>';
@@ -620,7 +750,7 @@ function teken(){
   var ooit = (data.taken || []).filter(function(t){ return !t.datum; });
   ooit.sort(function(x, y){ return (x.gedaan ? 1 : 0) - (y.gedaan ? 1 : 0); });
   $('lOoit').innerHTML = ooit.length ? ooit.map(function(t){ return rijTaak(t, {kort: true}); }).join('') : '<div class="leeg" style="padding:12px 0">Geen losse klussen.</div>';
-  tekenVoorstellen(); tekenZijbalk(); tekenAgenda();
+  tekenVoorstellen(); tekenZijbalk(); tekenBoven(); tekenAgenda();
 }
 
 /* ---------- Agendaweergave (dag, werkweek, week, maand) ---------- */
@@ -648,7 +778,7 @@ function agTitelTekst(dgn){
   return s.getDate() + (s.getMonth() !== e.getMonth() ? ' ' + MAANDEN[s.getMonth()] : '') + ' – ' + e.getDate() + ' ' + MAANDEN[e.getMonth()] + ' ' + e.getFullYear();
 }
 function laadAgenda(){
-  if (weergave === 'overzicht' || !data || demo) return Promise.resolve();
+  if (weergave === 'overzicht' || !mod('weergaven') || !data || demo) return Promise.resolve();
   var dgn = agDagen(), van = sleutel(dgn[0]), tot = sleutel(dgn[dgn.length - 1]), vraag = van + tot;
   agVraag = vraag;
   return rpc('scherm_periode', {p_token: koppeling.token, p_van: van, p_tot: tot})
@@ -678,11 +808,11 @@ function agDag(dk){
 var HEX = /^#[0-9A-Fa-f]{6}$/;
 function agKleur(a){ var k = kindVan(a.kind_id); return HEX.test(a.bron_kleur || '') ? a.bron_kleur : (k && HEX.test(k.kleur || '') ? k.kleur : '#264653'); }
 function chipAfspraak(a, metTijd){
-  return '<button type="button" class="ev' + (a.belangrijk ? ' belangrijk' : '') + '" style="border-left-color:' + agKleur(a) + '" data-afspraak="' + esc(a.id) + '">' +
+  return '<button type="button" class="ev' + (isBel(a) ? ' belangrijk' : '') + '" style="border-left-color:' + agKleur(a) + '" data-afspraak="' + esc(a.id) + '">' +
     (metTijd && !a.hele_dag ? '<b>' + tijd(ts(a.start)) + '</b> ' : '') + esc(a.titel) + '</button>';
 }
 function chipTaak(t){
-  return '<button type="button" class="ev taakje' + (t.gedaan ? ' gedaan' : '') + (t.belangrijk && !t.gedaan ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '">' +
+  return '<button type="button" class="ev taakje' + (t.gedaan ? ' gedaan' : '') + (isBel(t) && !t.gedaan ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '">' +
     '<span class="rondje" data-vink="1" title="Afvinken">' + (t.gedaan ? '✓' : '○') + '</span>' + (t.tijd ? '<b>' + esc(String(t.tijd).slice(0, 5)) + '</b> ' : '') + esc(t.titel) + '</button>';
 }
 // Afspraken met een tijd als blokken in de dagkolom; wat overlapt komt naast elkaar.
@@ -704,11 +834,11 @@ function agBlokken(lijst, d, taken){
       var a = x.a, t = x.t, top = (x.s - d0) / 3600000 * UUR, h = Math.max((x.e - x.s) / 3600000 * UUR - 2, 20);
       var plek = 'top:' + top.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;left:' + (x.k * 100 / n).toFixed(2) + '%;width:' + (100 / n).toFixed(2) + '%';
       if (t){
-        html += '<button type="button" class="ev blok taakje' + (t.gedaan ? ' gedaan' : '') + (t.belangrijk && !t.gedaan ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '" style="' + plek + '">' +
+        html += '<button type="button" class="ev blok taakje' + (t.gedaan ? ' gedaan' : '') + (isBel(t) && !t.gedaan ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '" style="' + plek + '">' +
           '<span class="rondje" data-vink="1" title="Afvinken">' + (t.gedaan ? '✓' : '○') + '</span><b>' + esc(String(t.tijd).slice(0, 5)) + '</b> ' + esc(t.titel) + '</button>';
         return;
       }
-      html += '<button type="button" class="ev blok' + (a.belangrijk ? ' belangrijk' : '') + '" data-afspraak="' + esc(a.id) + '" style="top:' + top.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;left:' + (x.k * 100 / n).toFixed(2) + '%;width:' + (100 / n).toFixed(2) + '%;border-left-color:' + agKleur(a) + '">' +
+      html += '<button type="button" class="ev blok' + (isBel(a) ? ' belangrijk' : '') + '" data-afspraak="' + esc(a.id) + '" style="top:' + top.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;left:' + (x.k * 100 / n).toFixed(2) + '%;width:' + (100 / n).toFixed(2) + '%;border-left-color:' + agKleur(a) + '">' +
         '<b>' + tijd(ts(a.start)) + '</b> ' + esc(a.titel) + (a.locatie ? '<small>' + esc(a.locatie) + '</small>' : '') + '</button>';
     });
     groep = [];
@@ -727,10 +857,11 @@ function tekenRooster(dgn){
   var vk = sleutel(vandaag()), kop = '', kol = '', uren = '', i, n = new Date();
   for (i = 1; i < 24; i++) uren += '<div class="ag-uur" style="top:' + (i * UUR) + 'px">' + pad(i) + ':00</div>';
   dgn.forEach(function(d){
-    var dk = sleutel(d), x = agDag(dk), nu = dk === vk;
-    kop += '<div class="ag-dagkop' + (nu ? ' nu' : '') + '"><button type="button" class="ag-dagnaam" data-dag="' + dk + '">' + DAGKORT[d.getDay()] + ' <b>' + d.getDate() + '</b></button>' +
+    var dk = sleutel(d), x = agDag(dk), nu = dk === vk, st = dagStatus(dk);
+    kop += '<div class="ag-dagkop' + (nu ? ' nu' : '') + (st === 'ja' || st === 'avond' ? ' st-' + st : '') + '" data-vak="' + dk + '"><button type="button" class="ag-dagnaam" data-dag="' + dk + '">' + DAGKORT[d.getDay()] + ' <b>' + d.getDate() + '</b></button>' +
+      (st === 'ja' ? '<span class="ag-bij">' + esc(kinderNamen()) + '</span>' : st === 'avond' ? '<span class="ag-bij avond">' + esc(kinderNamen()) + ' avond</span>' : '') +
       x.heel.map(function(a){ return chipAfspraak(a); }).join('') + x.taken.filter(function(t){ return !t.tijd; }).map(chipTaak).join('') + '</div>';
-    kol += '<div class="ag-kol' + (nu ? ' nu' : '') + '">' + agBlokken(x.tijd, d, x.taken.filter(function(t){ return !!t.tijd; })) +
+    kol += '<div class="ag-kol' + (nu ? ' nu' : '') + '" data-vak="' + dk + '">' + agBlokken(x.tijd, d, x.taken.filter(function(t){ return !!t.tijd; })) +
       (nu ? '<div class="ag-nu" style="top:' + ((n.getHours() * 60 + n.getMinutes()) / 60 * UUR).toFixed(1) + 'px"></div>' : '') + '</div>';
   });
   $('agenda').innerHTML = '<div class="ag-kop" id="agKop"><div class="ag-goot"></div>' + kop + '</div>' +
@@ -742,20 +873,22 @@ function tekenRooster(dgn){
 }
 function tekenMaand(dgn){
   var vk = sleutel(vandaag()), m = agStart().getMonth(), rijen = dgn.length / 7;
-  var max = Math.max(1, Math.floor((($('agenda').clientHeight - 44) / rijen - 30) / 23));
+  var band = !!dagStatus(sleutel(dgn[0]));
+  var max = Math.max(1, Math.floor((($('agenda').clientHeight - (band ? 66 : 44)) / rijen - 30) / 23));
   var h = '<div class="mnd-kop">' + [1, 2, 3, 4, 5, 6, 0].map(function(i){ return '<div>' + DAGKORT[i] + '</div>'; }).join('') + '</div>' +
     '<div class="mnd" style="grid-template-rows:repeat(' + rijen + ',minmax(0,1fr))">';
   dgn.forEach(function(d){
     var dk = sleutel(d), x = agDag(dk);
     var items = x.heel.map(function(a){ return chipAfspraak(a); }).concat(x.tijd.map(function(a){ return chipAfspraak(a, true); }), x.taken.map(chipTaak));
     var teveel = items.length > max, toon = teveel ? items.slice(0, max - 1) : items;
-    h += '<div class="mnd-dag' + (dk === vk ? ' nu' : '') + (d.getMonth() !== m ? ' buiten' : '') + '"><button type="button" class="ag-dagnaam" data-dag="' + dk + '">' + d.getDate() + '</button>' +
+    var st = dagStatus(dk);
+    h += '<div class="mnd-dag' + (dk === vk ? ' nu' : '') + (d.getMonth() !== m ? ' buiten' : '') + (st === 'ja' || st === 'avond' ? ' st-' + st : '') + '" data-vak="' + dk + '"><button type="button" class="ag-dagnaam" data-dag="' + dk + '">' + d.getDate() + '</button>' +
       toon.join('') + (teveel ? '<button type="button" class="mnd-meer" data-dag="' + dk + '">+' + (items.length - toon.length) + ' meer</button>' : '') + '</div>';
   });
-  $('agenda').innerHTML = h + '</div>';
+  $('agenda').innerHTML = h + '</div>' + (band ? '<div class="mnd-legenda">Groene band:<i class="st-ja"></i>' + esc(kinderNamen()) + ' bij jou<i class="st-avond"></i>vanaf de avond</div>' : '');
 }
 function tekenAgenda(){
-  var aan = weergave !== 'overzicht';
+  var aan = weergave !== 'overzicht' && mod('weergaven');
   $('cols').hidden = aan; $('agenda').hidden = !aan; $('barNav').hidden = !aan;
   $('kWeergave').innerHTML = WEERGAVEN.map(function(w){ return '<button type="button" data-weergave="' + w[0] + '" class="' + (weergave === w[0] ? 'aan' : '') + '">' + w[1] + '</button>'; }).join('');
   if (!aan) return;
@@ -770,6 +903,16 @@ $('agTerug').onclick = function(){ agStap(-1); };
 $('agVerder').onclick = function(){ agStap(1); };
 // Tik op een dagnummer of op "+ meer": die dag openen.
 $('agenda').onclick = function(e){
+  // Tik op een leeg stuk van een dag: daar iets toevoegen, met dag en tijd al ingevuld.
+  var doel = e.target, vk_ = doel.getAttribute && doel.getAttribute('data-vak');
+  if (vk_ && mod('tikvak')){
+    var uur = null;
+    if (doel.className.indexOf('ag-kol') >= 0){
+      var min = Math.max(0, Math.min(23 * 60 + 30, Math.floor((e.clientY - doel.getBoundingClientRect().top) / UUR * 2) * 30));
+      uur = pad(Math.floor(min / 60)) + ':' + pad(min % 60);
+    }
+    openVak(vk_, uur); return;
+  }
   var b = e.target; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-dag'))) b = b.parentNode;
   if (!b || b === this) return;
   agAnker = vanSleutel(b.getAttribute('data-dag')); zetWeergave('dag');
@@ -811,7 +954,7 @@ var DAGSTATUS = [['ja', 'Bij jou'], ['avond', 'Avond'], ['nee', 'Niet']];
 function dagVan(dk){ var ds = (data && data.dagen) || []; for (var i = 0; i < ds.length; i++) if (ds[i].datum === dk) return ds[i]; return null; }
 function tekenDagen(){
   var w = $('dagen'), ds = data.dagen || [], ks = data.kinderen || [];
-  if (!ds.length){ w.hidden = true; return false; }
+  if (!ds.length || !mod('vastedagen')){ w.hidden = true; return false; }
   var namen = ks.length ? ks.map(function(k){ return k.naam; }).join(' & ') : 'De kinderen', meer = ks.length !== 1;
   var v = vandaag(), nu = dagVan(sleutel(v)), st = nu ? nu.status : 'nee';
   var tekst = st === 'ja' ? esc(namen) + (meer ? ' zijn' : ' is') + ' vandaag bij jou'
@@ -1009,13 +1152,16 @@ function knoppen(houder, opties, sleutelNaam){
   };
 }
 var bewerkTaak = null, verwijderStap = 0;
-function openNieuw(t){
+// t = bestaande taak (wijzigen). voor = {datum, tijd} om een nieuwe taak alvast in te vullen.
+function openNieuw(t, voor){
   bewerkTaak = t || null; verwijderStap = 0;
-  var wanneer = 'vandaag';
-  if (t){
-    wanneer = !t.datum ? 'geen' : t.datum === sleutel(vandaag()) ? 'vandaag' : t.datum === sleutel(plusDagen(vandaag(), 1)) ? 'morgen' : 'datum';
+  var wanneer = 'vandaag', dat = t ? t.datum : voor ? voor.datum : null;
+  if (t || voor){
+    wanneer = !dat ? 'geen' : dat === sleutel(vandaag()) ? 'vandaag' : dat === sleutel(plusDagen(vandaag(), 1)) ? 'morgen' : 'datum';
   }
-  keuze = {wie: t ? (t.kind_id || null) : null, wanneer: wanneer, soort: t ? t.categorie : 'overig', belang: t && t.belangrijk ? 'ja' : 'nee'};
+  keuze = {wie: t ? (t.kind_id || null) : null, wanneer: wanneer, soort: t ? t.categorie : 'overig', belang: t && t.belangrijk ? 'ja' : 'nee', herhaal: 'nee'};
+  $('nHerhaalBlok').hidden = !!t || !mod('herhalen');
+  knoppen('kHerhaal', [['nee', 'Niet'], ['week', 'Elke week'], ['werkdag', 'Elke werkdag'], ['dag', 'Elke dag']], 'herhaal');
   $('tNieuw').textContent = t ? 'Taak wijzigen' : 'Nieuwe taak';
   $('nOpslaan').textContent = t ? 'Opslaan' : 'Toevoegen';
   $('nVerwijder').hidden = !t; $('nVerwijder').textContent = 'Verwijderen';
@@ -1024,8 +1170,8 @@ function openNieuw(t){
   knoppen('kWanneer', [['vandaag', 'Vandaag'], ['morgen', 'Morgen'], ['datum', 'Kies datum'], ['geen', 'Geen datum']], 'wanneer');
   knoppen('kSoort', [['school', 'School'], ['huis', 'Huis'], ['boodschap', 'Boodschap'], ['overig', 'Overig']], 'soort');
   knoppen('kBelang', [['nee', 'Normaal'], ['ja', 'Belangrijk']], 'belang');
-  $('nTijd').value = t && t.tijd ? String(t.tijd).slice(0, 5) : '';
-  $('nTitel').value = t ? t.titel : ''; $('nDatum').value = t && wanneer === 'datum' ? t.datum : sleutel(plusDagen(vandaag(), 2)); $('nDatum').hidden = wanneer !== 'datum'; $('nFout').textContent = '';
+  $('nTijd').value = t && t.tijd ? String(t.tijd).slice(0, 5) : voor && voor.tijd ? voor.tijd : '';
+  $('nTitel').value = t ? t.titel : ''; $('nDatum').value = wanneer === 'datum' ? dat : sleutel(plusDagen(vandaag(), 2)); $('nDatum').hidden = wanneer !== 'datum'; $('nFout').textContent = '';
   $('ovNieuw').className = 'ov open'; setTimeout(function(){ $('nTitel').focus(); }, 50);
 }
 function sluit(id){ $(id).className = 'ov'; }
@@ -1051,6 +1197,24 @@ $('fNieuw').onsubmit = function(e){
   var uur = datum && /^\d{2}:\d{2}/.test($('nTijd').value) ? $('nTijd').value.slice(0, 5) : null;
   var oudUur = t && t.tijd ? String(t.tijd).slice(0, 5) : null;
   if ($('nTijd').value && !datum){ $('nFout').textContent = 'Kies ook een dag bij de tijd, of tik op Geen tijd.'; return; }
+  // Herhalen (alleen bij een nieuwe taak): er komt een herhalende taak, die zelf de losse taken aanmaakt.
+  var hh = !t && mod('herhalen') ? keuze.herhaal || 'nee' : 'nee';
+  if (hh !== 'nee'){
+    if (!datum){ $('nFout').textContent = 'Kies een dag om te herhalen.'; return; }
+    var hd = hh === 'week' ? [vanSleutel(datum).getDay()] : hh === 'werkdag' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+    if (demo){
+      for (var hi = 0; hi < 14; hi++){
+        var hdag = plusDagen(vandaag(), hi);
+        if (hd.indexOf(hdag.getDay()) >= 0) data.taken.push({id: 'h' + Date.now() + hi, titel: titel, datum: sleutel(hdag), tijd: uur, kind_id: keuze.wie, categorie: keuze.soort, bron: 'herhaling', belangrijk: belang});
+      }
+      sluit('ovNieuw'); teken(); return;
+    }
+    rpc('scherm_herhaling_opslaan', {p_token: koppeling.token, p_id: null, p_titel: titel, p_dagen: hd, p_tijd: uur, p_kind: keuze.wie, p_categorie: keuze.soort, p_belangrijk: belang})
+      .then(function(){ sluit('ovNieuw'); return laad(); })
+      .then(function(){ melding('Herhalende taak toegevoegd. Wijzigen of stoppen kan bij Instellingen → Modules → Herhalende taken.'); })
+      .catch(function(err){ $('nFout').textContent = 'Opslaan mislukt: ' + err.message; });
+    return;
+  }
   if (demo){
     if (t){ t.titel = titel; t.datum = datum; t.tijd = uur; t.kind_id = keuze.wie; t.categorie = keuze.soort; t.belangrijk = belang; }
     else data.taken.push({id: 'n' + Date.now(), titel: titel, datum: datum, tijd: uur, kind_id: keuze.wie, categorie: keuze.soort, bron: 'scherm', belangrijk: belang});
@@ -1123,17 +1287,20 @@ function aKnoppen(houder, opties, naam){
     if (naam === 'tijd'){ $('aTijden').style.display = aKeuze.tijd === 'tijd' ? '' : 'none'; }
   };
 }
-function openAfspraak(){
+// voor = {datum, tijd} om de afspraak alvast in te vullen (tik op een leeg vak in de agenda).
+function openAfspraak(voor){
   var ags = data.agendas || [];
   var std = ags.filter(function(a){ return a.standaard; })[0] || ags[0];
-  aKeuze = {agenda: std ? std.id : null, wanneer: 'vandaag', tijd: 'tijd'};
+  var vd = voor && voor.datum, wn = !vd || vd === sleutel(vandaag()) ? 'vandaag' : vd === sleutel(plusDagen(vandaag(), 1)) ? 'morgen' : 'datum';
+  aKeuze = {agenda: std ? std.id : null, wanneer: wn, tijd: voor && vd && !voor.tijd ? 'dag' : 'tijd'};
   aKnoppen('kAgenda', ags.map(function(a){ return [a.id, a.naam]; }), 'agenda');
   aKnoppen('kAWanneer', [['vandaag', 'Vandaag'], ['morgen', 'Morgen'], ['datum', 'Kies datum']], 'wanneer');
   aKnoppen('kATijd', [['tijd', 'Van – tot'], ['dag', 'Hele dag']], 'tijd');
   var nu = new Date(), u = Math.min(nu.getHours() + 1, 22);
   $('aVan').value = pad(u) + ':00'; $('aTot').value = pad(u + 1) + ':00';
   $('aTitel').value = ''; $('aLocatie').value = ''; $('aNotitie').value = ''; $('aFout').textContent = '';
-  $('aDatum').value = sleutel(plusDagen(vandaag(), 2)); $('aDatum').hidden = true; $('aTijden').style.display = '';
+  $('aDatum').value = wn === 'datum' ? vd : sleutel(plusDagen(vandaag(), 2)); $('aDatum').hidden = wn !== 'datum'; $('aTijden').style.display = aKeuze.tijd === 'tijd' ? '' : 'none';
+  if (voor && voor.tijd){ var vu = +voor.tijd.slice(0, 2); $('aVan').value = voor.tijd; $('aTot').value = vu >= 23 ? '23:59' : pad(vu + 1) + voor.tijd.slice(2); }
   $('ovAfspraak').className = 'ov open'; setTimeout(function(){ $('aTitel').focus(); }, 50);
 }
 $('btnAfspraak').onclick = function(){ if (data) openAfspraak(); };
@@ -1181,7 +1348,7 @@ document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape' && e.keyCode !== 27) return;
   if ($('sideExtra').className.indexOf('open') >= 0){ menu(false); return; }
   if ($('ovAgendas').className.indexOf('open') >= 0){ sluitAgendas(); return; }
-  var ovs = ['ovNieuw', 'ovDetail', 'ovAfspraak', 'ovDagen', 'ovKoppel'];
+  var ovs = ['ovNieuw', 'ovDetail', 'ovAfspraak', 'ovDagen', 'ovKoppel', 'ovOpties', 'ovVak'];
   for (var i = 0; i < ovs.length; i++) if ($(ovs[i]).className.indexOf('open') >= 0) sluit(ovs[i]);
 });
 
@@ -1203,7 +1370,8 @@ $('kLink').oninput = function(){
 };
 $('kWis').onclick = function(){
   try { localStorage.removeItem(OPSLAG); } catch (e) {}
-  koppeling = null; demo = true; voorbeeld = true; data = null; melding(''); sluit('ovKoppel'); laad();
+  try { localStorage.removeItem(OPTIES); } catch (e) {}
+  koppeling = null; demo = true; voorbeeld = true; data = null; opties = demoOpties(); weerData = null; melding(''); sluit('ovKoppel'); laad();
 };
 $('fKoppel').onsubmit = function(e){
   e.preventDefault();
@@ -1213,18 +1381,517 @@ $('fKoppel').onsubmit = function(e){
   var oud = koppeling; koppeling = k;
   rpc('scherm_overzicht', {p_token: k.token, p_dagen: 8}).then(function(d){
     try { localStorage.setItem(OPSLAG, JSON.stringify(k)); } catch (err) {}
-    demo = false; data = d; sluit('ovKoppel'); zetStatus('Gekoppeld'); melding(storingTekst(d.storingen)); teken();
+    demo = false; data = d; opties = {}; herhaalDag = ''; sluit('ovKoppel'); zetStatus('Gekoppeld'); melding(storingTekst(d.storingen)); pasModulesToe(); teken(); laad();
   }).catch(function(err){ koppeling = oud; $('kFout').textContent = 'Lukt niet: ' + err.message; });
+};
+
+/* ---------- Modules en opties ---------- */
+// Elk onderdeel is een module die per huishouden aan of uit staat (Instellingen → Modules).
+// De keuzes en de instellingen van de modules staan in de database (scherm_opties) en gelden voor alle schermen.
+var OPTIES = 'mijngezin.opties';
+var MODULES = [
+  ['nustraks', 'Nu en straks', 'Grote regel bovenaan met het eerstvolgende punt en hoe lang het nog duurt.'],
+  ['tas', 'Tas-check', 'Per weekdag een afvinklijstje met spullen die mee moeten.'],
+  ['weer', 'Weer', 'Temperatuur en regenkans bij de klok. Kies eerst een plaats.'],
+  ['nacht', 'Nachtstand', 'Scherm \'s nachts donker, met alleen de klok en het eerste punt van de volgende dag.'],
+  ['snelregel', 'Eén regel typen', 'Typ "morgen 15:30 tandarts" en de dag, tijd en persoon worden herkend.'],
+  ['snelknoppen', 'Snelknoppen', 'Taken die je vaak toevoegt met één tik.'],
+  ['herhalen', 'Herhalende taken', 'Taken die elke week vanzelf terugkomen.'],
+  ['weergaven', 'Agendaweergaven', 'Dag, Werkweek, Week en Maand naast het overzicht.'],
+  ['tikvak', 'Tik op een leeg vak', 'Tik in de agenda op een dag of tijd om daar iets toe te voegen.'],
+  ['dagenband', 'Dagen in de agenda', 'Groene band in de agenda op de dagen dat de kinderen bij jou zijn.'],
+  ['vastedagen', 'Vaste dagen', 'Blok "Deze week" met de vaste dagen en de knop Dagen wijzigen.'],
+  ['belangrijk', 'Belangrijk', 'Een taak of afspraak belangrijk maken, zodat die rood knippert.'],
+  ['taaktijd', 'Tijd bij een taak', 'Bij een taak een tijd kunnen invullen.'],
+  ['agendas', 'Agenda\'s koppelen', 'Outlook, Gmail, Social Schools en andere agenda\'s toevoegen in Instellingen.'],
+  ['telefoon', 'Telefoonweergave', 'Op een telefoon staat snel invoeren bovenaan.']
+];
+var MODINSTEL = {tas: 'tas', snelknoppen: 'snelk', weer: 'weer', nacht: 'nacht', herhalen: 'herhaal'};
+function demoOpties(){ return {tas: {'1': ['Gymtas', 'Fruit'], '2': ['Fruit'], '3': ['Fruit', 'Bibliotheekboek'], '4': ['Fruit'], '5': ['Zwemspullen', 'Fruit']}}; }
+var opties = demoOpties();
+if (!demo){ try { opties = JSON.parse(localStorage.getItem(OPTIES)) || {}; } catch (e) { opties = {}; } }
+function isObject(o){ return Object.prototype.toString.call(o) === '[object Object]'; }
+if (!isObject(opties)) opties = {};
+function mod(k){ return !(isObject(opties.modules) && opties.modules[k] === false); }
+function isBel(x){ return !!x.belangrijk && mod('belangrijk'); }
+function laadOpties(){
+  if (demo) return Promise.resolve();
+  return rpc('scherm_opties', {p_token: koppeling.token})
+    .then(function(o){ if (isObject(o)){ opties = o; try { localStorage.setItem(OPTIES, JSON.stringify(o)); } catch (e) {} } })
+    .catch(function(){});
+}
+function bewaarOpties(){
+  pasModulesToe(); if (data) teken(); tik(); laadWeer();
+  if (demo) return Promise.resolve();
+  try { localStorage.setItem(OPTIES, JSON.stringify(opties)); } catch (e) {}
+  return rpc('scherm_opties_zetten', {p_token: koppeling.token, p_opties: opties});
+}
+// Zet de vaste onderdelen van de pagina aan of uit; de rest kijkt zelf naar mod() tijdens het tekenen.
+function pasModulesToe(){
+  $('bar').hidden = !mod('weergaven');
+  $('nTijdBlok').hidden = !mod('taaktijd');
+  $('nBelangBlok').hidden = !mod('belangrijk');
+  $('dBelang').hidden = !mod('belangrijk');
+  $('kAgendaBlok').hidden = !mod('agendas');
+  $('kTelBlok').hidden = !mod('telefoon');
+  document.body.className = mod('telefoon') ? 'tel' : '';
+}
+function kinderNamen(){ var ks = (data && data.kinderen) || []; return ks.length ? ks.map(function(k){ return k.naam; }).join(' & ') : 'Kinderen'; }
+
+/* Dagen dat de kinderen er zijn, ook buiten de 14 dagen die het overzicht meegeeft (dan volgens de vaste dagen) */
+function dagStatus(dk){
+  if (!mod('dagenband') || !data || !data.dagen || !data.dagen.length) return '';
+  var x = dagVan(dk); if (x) return x.status;
+  var wd = vanSleutel(dk).getDay();
+  for (var i = 0; i < data.dagen.length; i++) if (vanSleutel(data.dagen[i].datum).getDay() === wd) return data.dagen[i].vast;
+  return '';
+}
+
+/* Herhalende taken: de server maakt de losse taken aan; één keer per dag is genoeg */
+var herhaalDag = '';
+function herhaalBijwerken(){
+  var dk = sleutel(vandaag());
+  if (demo || !mod('herhalen') || herhaalDag === dk) return Promise.resolve();
+  herhaalDag = dk;
+  return rpc('scherm_herhalingen', {p_token: koppeling.token}).catch(function(){});
+}
+
+/* Een taak toevoegen zonder venster (snelknoppen en de invoerregel) */
+function raadSoort(titel){
+  var s = titel.toLowerCase();
+  return /boodschap|kopen|halen|supermarkt|winkel/.test(s) ? 'boodschap' : /school|huiswerk|gym|juf|meester|toets|spreekbeurt/.test(s) ? 'school'
+       : /container|afval|vuilnis|stofzuig|was |wassen|opruimen|schoonmaak|tuin/.test(s + ' ') ? 'huis' : 'overig';
+}
+function maakTaak(x){
+  var soort = x.categorie || raadSoort(x.titel);
+  if (demo){
+    data.taken.push({id: 'n' + Date.now() + Math.random(), titel: x.titel, datum: x.datum || null, tijd: x.tijd || null, kind_id: x.kind_id || null, categorie: soort, bron: 'scherm'});
+    teken(); return Promise.resolve();
+  }
+  return rpc('scherm_taak_toevoegen', {p_token: koppeling.token, p_titel: x.titel, p_datum: x.datum || null, p_kind: x.kind_id || null, p_categorie: soort})
+    .then(function(id){ return x.tijd && x.datum && id ? rpc('scherm_taak_tijd_zetten', {p_token: koppeling.token, p_taak: id, p_tijd: x.tijd}) : null; })
+    .then(laad);
+}
+function dagWoord(dk){
+  var v = vandaag();
+  return dk === sleutel(v) ? 'vandaag' : dk === sleutel(plusDagen(v, 1)) ? 'morgen' : dagTekst(vanSleutel(dk));
+}
+
+/* ---------- Nu en straks + tas-check ---------- */
+// Alles met een tijd op één dag: afspraken en nog niet afgevinkte taken.
+function metTijd(dk){
+  var r = [];
+  (data.afspraken || []).forEach(function(a){
+    if (a.hele_dag) return;
+    var s = ts(a.start); if (sleutel(s) !== dk) return;
+    r.push({s: s.getTime(), e: a.eind ? ts(a.eind).getTime() : s.getTime(), titel: a.titel, kind: kindVan(a.kind_id)});
+  });
+  (data.taken || []).forEach(function(t){
+    if (t.datum !== dk || !t.tijd || t.gedaan) return;
+    var p = String(t.tijd).split(':'), d = vanSleutel(dk); d.setHours(+p[0], +p[1]);
+    r.push({s: d.getTime(), e: d.getTime(), titel: t.titel, kind: kindVan(t.kind_id)});
+  });
+  r.sort(function(x, y){ return x.s - y.s; });
+  return r;
+}
+function duur(min){ return min < 60 ? min + ' min' : Math.floor(min / 60) + ' uur' + (min % 60 ? ' en ' + (min % 60) + ' min' : ''); }
+function nuTekst(){
+  if (!data || !mod('nustraks')) return '';
+  var nu = Date.now(), v = vandaag(), vk = sleutel(v), lijst = metTijd(vk), bezig = null, straks = null;
+  lijst.forEach(function(x){ if (x.s <= nu && nu < x.e){ if (!bezig) bezig = x; } else if (x.s > nu && !straks) straks = x; });
+  var open = (data.taken || []).filter(function(t){ return !t.gedaan && t.datum && t.datum <= vk; }).length;
+  var openTekst = open + (open === 1 ? ' taak' : ' taken') + ' nog open';
+  var naam = function(x){ return esc(x.titel) + (x.kind ? ' <span style="font-weight:500">· ' + esc(x.kind.naam) + '</span>' : ''); };
+  var h = '', sub = [];
+  if (straks){
+    h = '<span class="over">Over ' + duur(Math.max(1, Math.round((straks.s - nu) / 60000))) + ':</span> ' + naam(straks);
+    sub.push('om ' + tijd(new Date(straks.s)));
+    if (bezig) sub.push('nu bezig: ' + bezig.titel + ' tot ' + tijd(new Date(bezig.e)));
+  } else if (bezig){
+    h = '<span class="over">Nu:</span> ' + naam(bezig); sub.push('tot ' + tijd(new Date(bezig.e)));
+  } else {
+    var m = metTijd(sleutel(plusDagen(v, 1)))[0];
+    if (m){ h = '<span class="over">Morgen ' + tijd(new Date(m.s)) + ':</span> ' + naam(m); sub.push('vandaag staat er niets meer op een tijd'); }
+    else if (!open) h = 'Vandaag staat er niets meer op de planning';
+  }
+  if (!h) return esc(openTekst + ' vandaag');
+  if (open) sub.push(openTekst);
+  return h + (sub.length ? '<small>' + esc(sub.join(' · ')) + '</small>' : '');
+}
+// Tas-check: het lijstje van vandaag komt uit de opties; wat is afgevinkt onthoudt dit apparaat tot de volgende dag.
+var TAS = 'mijngezin.tas';
+function tasStaat(){
+  var s = null, dk = sleutel(vandaag());
+  try { s = JSON.parse(localStorage.getItem(TAS)); } catch (e) {}
+  return s && s.dag === dk && s.klaar && s.klaar.join ? s : {dag: dk, klaar: []};
+}
+function tasLijst(dag){
+  var l = mod('tas') && isObject(opties.tas) ? opties.tas[String(dag)] : null;
+  return l && l.join ? l.filter(function(n){ return typeof n === 'string' && n; }) : [];
+}
+function tekenBoven(){
+  var h = nuTekst(), v = vandaag(), lijst = tasLijst(v.getDay()), st = tasStaat(), t = '';
+  if (lijst.length) t = '<span class="lbl">Mee vandaag</span>' + lijst.map(function(n, i){
+    var k = st.klaar.indexOf(n) >= 0;
+    return '<button type="button" class="chip' + (k ? ' klaar' : '') + '" data-tas="' + i + '" aria-pressed="' + k + '">' + (k ? '✓ ' : '○ ') + esc(n) + '</button>';
+  }).join('');
+  // Vanaf vijf uur 's middags ook alvast wat er morgen mee moet.
+  var morgen = new Date().getHours() >= 17 ? tasLijst(plusDagen(v, 1).getDay()) : [];
+  if (morgen.length) t += '<span class="lbl" style="margin-left:6px">Morgen mee: <span style="font-weight:500">' + esc(morgen.join(', ')) + '</span></span>';
+  $('nuTekst').innerHTML = h; $('nuTekst').style.display = h ? '' : 'none';
+  $('tas').innerHTML = t;
+  $('nuRij').hidden = !data || (!h && !t);
+  tekenInvoer();
+}
+$('tas').onclick = function(e){
+  var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-tas')) return;
+  var naam = tasLijst(vandaag().getDay())[+b.getAttribute('data-tas')], st = tasStaat(); if (!naam) return;
+  var i = st.klaar.indexOf(naam); if (i >= 0) st.klaar.splice(i, 1); else st.klaar.push(naam);
+  try { localStorage.setItem(TAS, JSON.stringify(st)); } catch (err) {}
+  tekenBoven();
+};
+
+/* ---------- Snel invoeren: één regel typen en snelknoppen ---------- */
+var SNEL_STD = ['Boodschappen doen', 'Huiswerk maken', 'Container buiten zetten'];
+var snelDag = 0;
+function snelLijst(){ return opties.snel && opties.snel.join ? opties.snel.filter(function(n){ return typeof n === 'string' && n; }) : SNEL_STD; }
+function tekenInvoer(){
+  var regel = mod('snelregel'), sk = mod('snelknoppen') ? snelLijst() : [];
+  $('fSnel').hidden = !regel;
+  if (!regel) $('sHerken').hidden = true;
+  $('snel').innerHTML = sk.length ? '<button type="button" class="chip dag" id="snelDag" title="Wisselen tussen vandaag en morgen">Voor ' + (snelDag ? 'morgen' : 'vandaag') + '</button>' +
+    sk.map(function(n, i){ return '<button type="button" class="chip" data-snel="' + i + '">+ ' + esc(n) + '</button>'; }).join('') : '';
+  $('invoer').hidden = !data || (!regel && !sk.length);
+}
+$('snel').onclick = function(e){
+  var b = e.target; if (!b.getAttribute) return;
+  if (b.id === 'snelDag'){ snelDag = snelDag ? 0 : 1; tekenInvoer(); return; }
+  if (!b.hasAttribute('data-snel')) return;
+  var titel = snelLijst()[+b.getAttribute('data-snel')]; if (!titel) return;
+  b.disabled = true;
+  maakTaak({titel: titel, datum: sleutel(plusDagen(vandaag(), snelDag))})
+    .then(function(){ melding('Toegevoegd voor ' + (snelDag ? 'morgen' : 'vandaag') + ': ' + titel); })
+    .catch(function(err){ melding('Toevoegen mislukt: ' + err.message); })
+    .then(function(){ b.disabled = false; });
+};
+// Haalt dag, tijd en persoon uit een getypte regel; de rest is de titel.
+var WEEKDAG = {zondag: 0, maandag: 1, dinsdag: 2, woensdag: 3, donderdag: 4, vrijdag: 5, zaterdag: 6};
+var MAANDKORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+function maandNr(s){ for (var i = 0; i < 12; i++) if (s === MAANDEN[i] || s === MAANDKORT[i]) return i; return -1; }
+function datumVan(dag, maand, jaar){
+  var v = vandaag(), d = new Date(jaar || v.getFullYear(), maand, dag);
+  if (!jaar && d < v) d = new Date(v.getFullYear() + 1, maand, dag);
+  return d.getMonth() === maand ? d : null;
+}
+function ontleed(tekst){
+  var w = String(tekst).replace(/^\s+|\s+$/g, '').split(/\s+/), r = {titel: '', datum: null, tijd: null, kind_id: null}, rest = [], v = vandaag(), kindWoord = '';
+  for (var i = 0; i < w.length; i++){
+    var x = w[i], l = x.toLowerCase().replace(/[,;!?]+$/, ''), volg = (w[i + 1] || '').toLowerCase().replace(/[,;.!?]+$/, ''), m, d = null, t = null, k = null, extra = 0;
+    if (!r.datum){
+      if (l === 'vandaag') d = v;
+      else if (l === 'morgen') d = plusDagen(v, 1);
+      else if (l === 'overmorgen') d = plusDagen(v, 2);
+      else if (WEEKDAG.hasOwnProperty(l)) d = plusDagen(v, (WEEKDAG[l] - v.getDay() + 7) % 7);
+      else if ((m = /^(\d{1,2})[-\/](\d{1,2})(?:[-\/](\d{4}))?$/.exec(l)) && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) d = datumVan(+m[1], +m[2] - 1, m[3] ? +m[3] : 0);
+      else if (/^\d{1,2}$/.test(l) && +l >= 1 && +l <= 31 && maandNr(volg) >= 0){ d = datumVan(+l, maandNr(volg), 0); if (d) extra = 1; }
+    }
+    if (!d && !r.tijd){
+      if ((m = /^(\d{1,2})[:.](\d{2})$/.exec(l) || /^(\d{1,2})u(\d{2})?$/.exec(l)) && +m[1] < 24 && +(m[2] || 0) < 60) t = pad(+m[1]) + ':' + pad(+(m[2] || 0));
+      else if (/^\d{1,2}$/.test(l) && +l < 24 && volg === 'uur'){ t = pad(+l) + ':00'; extra = 1; }
+    }
+    if (!d && !t && !r.kind_id && w.length > 1) k = kindNaam(l.replace(/\.$/, ''));
+    if (!d && !t && !k){ rest.push(x); continue; }
+    if (d) r.datum = d; if (t) r.tijd = t; if (k){ r.kind_id = k.id; kindWoord = k.naam; }
+    // Het voorzetsel ervoor hoort er niet bij: "om 15:30", "op vrijdag", "voor Sam".
+    if (/^(om|op|voor)$/i.test(rest[rest.length - 1] || '')) rest.pop();
+    i += extra;
+  }
+  if (!rest.length && kindWoord){ rest.push(kindWoord); r.kind_id = null; }
+  r.titel = rest.join(' ').replace(/[\s,;]+$/, '').slice(0, 200);
+  r.titel = r.titel.charAt(0).toUpperCase() + r.titel.slice(1);
+  r.datum = sleutel(r.datum || v);
+  return r;
+}
+function herkenTekst(r){
+  var k = kindVan(r.kind_id);
+  return 'Wordt: <b>' + esc(r.titel) + '</b> · ' + esc(dagWoord(r.datum)) + (r.tijd ? ' ' + r.tijd : '') + (k ? ' · ' + esc(k.naam) : '');
+}
+$('sRegel').oninput = function(){
+  var r = this.value.replace(/\s/g, '') && data ? ontleed(this.value) : null;
+  $('sHerken').hidden = !r || !r.titel; if (r && r.titel) $('sHerken').innerHTML = herkenTekst(r);
+};
+$('fSnel').onsubmit = function(e){
+  e.preventDefault(); if (!data) return;
+  var r = ontleed($('sRegel').value); if (!r.titel) return;
+  $('sRegel').value = ''; $('sHerken').hidden = true;
+  maakTaak(r)
+    .then(function(){ melding('Toegevoegd: ' + r.titel + ' · ' + dagWoord(r.datum) + (r.tijd ? ' ' + r.tijd : '')); })
+    .catch(function(err){ $('sRegel').value = $('sRegel').value || r.titel; melding('Toevoegen mislukt: ' + err.message); });
+};
+
+/* ---------- Tik op een leeg vak in de agenda ---------- */
+var vak = null;
+function openVak(dk, uur){
+  vak = {datum: dk, tijd: uur || null};
+  $('vTitel').textContent = dagTekst(vanSleutel(dk)) + (uur ? ' · ' + uur : '');
+  $('vAfspraak').hidden = !(data.agendas && data.agendas.length);
+  $('ovVak').className = 'ov open';
+}
+$('vAnnuleer').onclick = function(){ sluit('ovVak'); };
+$('vTaak').onclick = function(){ sluit('ovVak'); openNieuw(null, vak); };
+$('vAfspraak').onclick = function(){ sluit('ovVak'); openAfspraak(vak); };
+
+/* ---------- Weer (Open-Meteo, zonder account) ---------- */
+// Alleen de coördinaten van de gekozen plaats gaan naar de weerdienst; verder niets.
+var weerData = null, weerTijd = 0, weerPlek = '', weerBezig = false;
+function weerTekst(c){
+  return c === 0 ? 'helder' : c <= 2 ? 'licht bewolkt' : c === 3 ? 'bewolkt' : c <= 48 ? 'mist' : c <= 57 ? 'motregen' : c <= 67 ? 'regen'
+       : c <= 77 ? 'sneeuw' : c <= 82 ? 'buien' : c <= 86 ? 'sneeuwbuien' : 'onweer';
+}
+function weerPlaats(){
+  var w = opties.weer;
+  return mod('weer') && isObject(w) && typeof w.lat === 'number' && typeof w.lon === 'number' && isFinite(w.lat) && isFinite(w.lon) ? w : null;
+}
+function tekenWeer(){
+  var w = weerPlaats(), c = weerData && weerData.current, d = weerData && weerData.daily, el = $('weer');
+  if (!w || !c || typeof c.temperature_2m !== 'number'){ el.hidden = true; return; }
+  var regen = d && d.precipitation_probability_max ? d.precipitation_probability_max[0] : null;
+  var bereik = d && d.temperature_2m_min && d.temperature_2m_max ? Math.round(d.temperature_2m_min[0]) + '° tot ' + Math.round(d.temperature_2m_max[0]) + '°' : '';
+  el.innerHTML = Math.round(c.temperature_2m) + '° ' + esc(weerTekst(+c.weather_code)) + (typeof regen === 'number' ? ' · ' + Math.round(regen) + '% regen' : '') +
+    '<small>' + esc(String(w.naam || '')) + (bereik ? ' · ' + bereik : '') + '</small>';
+  el.hidden = false;
+}
+function laadWeer(){
+  var w = weerPlaats(); if (!w){ $('weer').hidden = true; return; }
+  var plek = w.lat.toFixed(2) + ',' + w.lon.toFixed(2);
+  if (weerData && weerPlek === plek && Date.now() - weerTijd < 30 * 60000){ tekenWeer(); return; }
+  if (weerBezig) return; weerBezig = true;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + w.lat.toFixed(2) + '&longitude=' + w.lon.toFixed(2) +
+        '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FAmsterdam&forecast_days=1')
+    .then(function(r){ if (!r.ok) throw new Error('Fout ' + r.status); return r.json(); })
+    .then(function(j){ weerData = j; weerTijd = Date.now(); weerPlek = plek; tekenWeer(); })
+    .catch(function(){ if (weerPlek !== plek){ weerData = null; $('weer').hidden = true; } })
+    .then(function(){ weerBezig = false; });
+}
+
+/* ---------- Venster Modules ---------- */
+var OPTIEDELEN = {lijst: 'oLijstBlok', tas: 'fTas', snelk: 'fSnelk', weer: 'fWeer', nacht: 'fNacht', herhaal: 'oHerhaalBlok', herhaalform: 'fHerhaal'};
+function toonOpties(deel){ for (var k in OPTIEDELEN) if (OPTIEDELEN.hasOwnProperty(k)) $(OPTIEDELEN[k]).hidden = k !== deel; }
+function tekenModules(){
+  $('oLijst').innerHTML = MODULES.map(function(m){
+    var aan = mod(m[0]), inst = MODINSTEL[m[0]];
+    return '<div class="dagrij"><div class="dn">' + esc(m[1]) + '<small style="color:var(--gedempt)">' + esc(m[2]) + '</small></div>' +
+      (inst ? '<button type="button" class="btn2" style="margin:0 0 0 8px;flex:none;min-height:40px" data-instel="' + inst + '">Instellen</button>' : '') +
+      '<div class="keus"><button type="button" data-mod="' + m[0] + '" class="' + (aan ? 'aan' : '') + '" aria-pressed="' + aan + '" aria-label="' + esc(m[1]) + '" style="min-width:64px">' + (aan ? 'Aan' : 'Uit') + '</button></div></div>';
+  }).join('');
+}
+function bewaarEnToon(foutId, klaar){
+  $(foutId).textContent = 'Opslaan…';
+  bewaarOpties().then(function(){ $(foutId).textContent = ''; if (klaar) klaar(); })
+    .catch(function(err){ $(foutId).textContent = 'Opslaan mislukt: ' + err.message; });
+}
+$('kModules').onclick = function(){
+  sluit('ovKoppel');
+  if (!data){ melding('Modules instellen kan pas als het scherm gekoppeld is of het voorbeeld open staat.'); return; }
+  $('oFout').textContent = ''; tekenModules(); toonOpties('lijst'); $('ovOpties').className = 'ov open';
+};
+$('oKlaar').onclick = function(){ sluit('ovOpties'); };
+$('ovOpties').addEventListener('click', function(e){ if (e.target.getAttribute && e.target.getAttribute('data-terug')){ tekenModules(); toonOpties('lijst'); } });
+$('oLijst').onclick = function(e){
+  var b = e.target; if (!b.getAttribute) return;
+  var m = b.getAttribute('data-mod'), inst = b.getAttribute('data-instel');
+  if (m){
+    if (!isObject(opties.modules)) opties.modules = {};
+    if (mod(m)) opties.modules[m] = false; else delete opties.modules[m];
+    tekenModules(); bewaarEnToon('oFout'); return;
+  }
+  if (inst === 'tas') openTas();
+  else if (inst === 'snelk'){ $('skTekst').value = snelLijst().join('\n'); $('skFout').textContent = ''; toonOpties('snelk'); }
+  else if (inst === 'weer') openWeer();
+  else if (inst === 'nacht'){ var nt = isObject(opties.nacht) ? opties.nacht : {}; $('naVan').value = /^\d{2}:\d{2}$/.test(nt.van || '') ? nt.van : '22:00'; $('naTot').value = /^\d{2}:\d{2}$/.test(nt.tot || '') ? nt.tot : '06:30'; $('naFout').textContent = ''; toonOpties('nacht'); }
+  else if (inst === 'herhaal') openHerhaal();
+};
+/* Tas-check instellen */
+var TASVOLGORDE = [1, 2, 3, 4, 5, 6, 0];
+function openTas(){
+  var t = isObject(opties.tas) ? opties.tas : {};
+  $('taVelden').innerHTML = TASVOLGORDE.map(function(d){
+    var l = t[String(d)] && t[String(d)].join ? t[String(d)] : [];
+    return '<label for="ta' + d + '">' + DAGEN[d].charAt(0).toUpperCase() + DAGEN[d].slice(1) + '</label><input type="text" id="ta' + d + '" maxlength="300" value="' + esc(l.join(', ')) + '">';
+  }).join('');
+  $('taFout').textContent = ''; toonOpties('tas');
+}
+$('fTas').onsubmit = function(e){
+  e.preventDefault();
+  var t = {};
+  TASVOLGORDE.forEach(function(d){
+    var l = $('ta' + d).value.split(',').map(function(s){ return s.replace(/^\s+|\s+$/g, '').slice(0, 40); }).filter(function(s){ return s; }).slice(0, 10);
+    if (l.length) t[String(d)] = l;
+  });
+  opties.tas = t;
+  bewaarEnToon('taFout', function(){ tekenModules(); toonOpties('lijst'); });
+};
+/* Snelknoppen instellen */
+$('fSnelk').onsubmit = function(e){
+  e.preventDefault();
+  opties.snel = $('skTekst').value.split('\n').map(function(s){ return s.replace(/^\s+|\s+$/g, '').slice(0, 60); }).filter(function(s){ return s; }).slice(0, 12);
+  bewaarEnToon('skFout', function(){ tekenModules(); toonOpties('lijst'); });
+};
+/* Nachtstand instellen */
+$('fNacht').onsubmit = function(e){
+  e.preventDefault();
+  var van = $('naVan').value.slice(0, 5), tot = $('naTot').value.slice(0, 5);
+  if (!/^\d{2}:\d{2}$/.test(van) || !/^\d{2}:\d{2}$/.test(tot) || van === tot){ $('naFout').textContent = 'Vul twee verschillende tijden in.'; return; }
+  opties.nacht = {van: van, tot: tot};
+  bewaarEnToon('naFout', function(){ tekenModules(); toonOpties('lijst'); });
+};
+/* Weer: plaats zoeken en kiezen */
+var weerKeuzes = [];
+function openWeer(){
+  var w = isObject(opties.weer) ? opties.weer : null;
+  $('wePlaats').value = ''; $('weUit').innerHTML = ''; $('weFout').textContent = ''; weerKeuzes = [];
+  $('weNu').textContent = w && w.naam ? 'Nu ingesteld: ' + w.naam : 'Nog geen plaats ingesteld.';
+  $('weWis').hidden = !w;
+  toonOpties('weer'); setTimeout(function(){ $('wePlaats').focus(); }, 50);
+}
+$('fWeer').onsubmit = function(e){
+  e.preventDefault();
+  var q = $('wePlaats').value.replace(/^\s+|\s+$/g, ''); if (q.length < 2){ $('weFout').textContent = 'Vul een plaatsnaam in.'; return; }
+  $('weFout').textContent = 'Zoeken…'; $('weUit').innerHTML = '';
+  fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=6&language=nl&format=json')
+    .then(function(r){ if (!r.ok) throw new Error('Fout ' + r.status); return r.json(); })
+    .then(function(j){
+      weerKeuzes = (j.results || []).filter(function(p){ return typeof p.latitude === 'number' && typeof p.longitude === 'number'; });
+      $('weFout').textContent = weerKeuzes.length ? 'Tik op de juiste plaats.' : 'Geen plaats gevonden met die naam.';
+      $('weUit').innerHTML = weerKeuzes.map(function(p, i){ return '<button type="button" data-plek="' + i + '">' + esc(p.name + (p.admin1 ? ', ' + p.admin1 : '') + (p.country_code ? ' (' + p.country_code + ')' : '')) + '</button>'; }).join('');
+    })
+    .catch(function(err){ $('weFout').textContent = 'Zoeken mislukt: ' + err.message; });
+};
+$('weUit').onclick = function(e){
+  var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-plek')) return;
+  var p = weerKeuzes[+b.getAttribute('data-plek')]; if (!p) return;
+  // Twee decimalen is ruim genoeg voor het weer (ongeveer een kilometer).
+  opties.weer = {naam: String(p.name).slice(0, 60), lat: Math.round(p.latitude * 100) / 100, lon: Math.round(p.longitude * 100) / 100};
+  if (isObject(opties.modules)) delete opties.modules.weer;
+  weerData = null;
+  bewaarEnToon('weFout', function(){ tekenModules(); toonOpties('lijst'); });
+};
+$('weWis').onclick = function(){
+  delete opties.weer; weerData = null;
+  bewaarEnToon('weFout', function(){ tekenModules(); toonOpties('lijst'); });
+};
+/* Herhalende taken beheren */
+var hrLijst = [], hrBewerk = null, hrDagen = [];
+function dagenTekst(dagen){
+  var d = (dagen || []).slice().sort().join('');
+  if (d === '0123456') return 'elke dag';
+  if (d === '12345') return 'elke werkdag';
+  return 'elke ' + TASVOLGORDE.filter(function(x){ return (dagen || []).indexOf(x) >= 0; }).map(function(x){ return DAGEN[x]; }).join(', ');
+}
+function tekenHerhaal(){
+  $('hrLijst').innerHTML = hrLijst.length ? hrLijst.map(function(h){
+    var k = kindVan(h.kind_id);
+    return '<div class="dagrij"><div class="dn">' + esc(h.titel) + (k ? ' ' + kindLabel(k) : '') +
+      '<small style="color:var(--gedempt)">' + esc(dagenTekst(h.dagen) + (h.tijd ? ' om ' + String(h.tijd).slice(0, 5) : '')) + '</small></div>' +
+      '<button type="button" class="btn2" style="margin:0 0 0 8px;flex:none" data-hr="' + esc(h.id) + '">Wijzigen</button>' +
+      '<button type="button" class="btn-rood" style="margin:0 0 0 8px;flex:none" data-hrweg="' + esc(h.id) + '">Verwijderen</button></div>';
+  }).join('') : '<div class="leeg">Nog geen herhalende taken. Je kunt er ook een maken bij + Taak, met Herhalen.</div>';
+}
+function laadHerhaal(){
+  return rpc('scherm_herhalingen', {p_token: koppeling.token}).then(function(l){ hrLijst = l && l.join ? l : []; tekenHerhaal(); });
+}
+function openHerhaal(){
+  if (demo){ $('oFout').textContent = 'Herhalende taken beheren kan pas als het scherm gekoppeld is. In het voorbeeld werkt Herhalen wel bij + Taak.'; return; }
+  $('hrLijstFout').textContent = ''; $('hrLijst').innerHTML = '<div class="leeg">Laden…</div>'; toonOpties('herhaal');
+  laadHerhaal().catch(function(err){ $('hrLijst').innerHTML = ''; $('hrLijstFout').textContent = 'Laden mislukt: ' + err.message; });
+}
+function tekenHrDagen(){
+  $('kHrDagen').innerHTML = TASVOLGORDE.map(function(d){ return '<button type="button" data-hd="' + d + '" class="' + (hrDagen.indexOf(d) >= 0 ? 'aan' : '') + '" aria-pressed="' + (hrDagen.indexOf(d) >= 0) + '">' + DAGKORT[d] + '</button>'; }).join('') +
+    '<button type="button" data-hd="werk">Werkdagen</button><button type="button" data-hd="alle">Elke dag</button>';
+}
+function openHerhaalForm(h){
+  hrBewerk = h || null; hrDagen = h ? (h.dagen || []).slice() : [vandaag().getDay()];
+  keuze.hrwie = h ? (h.kind_id || null) : null; keuze.hrsoort = h ? h.categorie : 'overig'; keuze.hrbelang = h && h.belangrijk ? 'ja' : 'nee';
+  $('hrTitel').value = h ? h.titel : ''; $('hrTijd').value = h && h.tijd ? String(h.tijd).slice(0, 5) : ''; $('hrFout').textContent = '';
+  tekenHrDagen();
+  knoppen('kHrWie', [['', 'Iedereen']].concat((data.kinderen || []).map(function(k){ return [k.id, k.naam]; })), 'hrwie');
+  knoppen('kHrSoort', [['school', 'School'], ['huis', 'Huis'], ['boodschap', 'Boodschap'], ['overig', 'Overig']], 'hrsoort');
+  knoppen('kHrBelang', [['nee', 'Normaal'], ['ja', 'Belangrijk']], 'hrbelang');
+  toonOpties('herhaalform'); setTimeout(function(){ $('hrTitel').focus(); }, 50);
+}
+$('hrNieuw').onclick = function(){ openHerhaalForm(null); };
+$('hrTerug').onclick = function(){ toonOpties('herhaal'); };
+$('hrTijdWis').onclick = function(){ $('hrTijd').value = ''; };
+$('kHrDagen').onclick = function(e){
+  var b = e.target; if (!b.getAttribute || !b.hasAttribute('data-hd')) return;
+  var d = b.getAttribute('data-hd');
+  if (d === 'werk') hrDagen = [1, 2, 3, 4, 5];
+  else if (d === 'alle') hrDagen = [0, 1, 2, 3, 4, 5, 6];
+  else { d = +d; var i = hrDagen.indexOf(d); if (i >= 0) hrDagen.splice(i, 1); else hrDagen.push(d); }
+  tekenHrDagen();
+};
+$('hrLijst').onclick = function(e){
+  var b = e.target; if (!b.getAttribute) return;
+  var id = b.getAttribute('data-hr');
+  if (id){ openHerhaalForm(hrLijst.filter(function(h){ return h.id === id; })[0]); return; }
+  id = b.getAttribute('data-hrweg'); if (!id) return;
+  if (!b.hasAttribute('data-zeker')){ b.setAttribute('data-zeker', '1'); b.textContent = 'Zeker weten?'; return; }
+  $('hrLijstFout').textContent = '';
+  rpc('scherm_herhaling_verwijderen', {p_token: koppeling.token, p_id: id})
+    .then(laadHerhaal).then(laad)
+    .catch(function(err){ $('hrLijstFout').textContent = 'Verwijderen mislukt: ' + err.message; });
+};
+$('fHerhaal').onsubmit = function(e){
+  e.preventDefault();
+  var titel = $('hrTitel').value.replace(/^\s+|\s+$/g, '');
+  if (!titel){ $('hrFout').textContent = 'Vul in wat er moet gebeuren.'; return; }
+  if (!hrDagen.length){ $('hrFout').textContent = 'Kies minstens één dag.'; return; }
+  var uur = mod('taaktijd') && /^\d{2}:\d{2}/.test($('hrTijd').value) ? $('hrTijd').value.slice(0, 5) : null;
+  $('hrFout').textContent = 'Opslaan…';
+  rpc('scherm_herhaling_opslaan', {p_token: koppeling.token, p_id: hrBewerk ? hrBewerk.id : null, p_titel: titel, p_dagen: hrDagen, p_tijd: uur,
+        p_kind: keuze.hrwie || null, p_categorie: keuze.hrsoort || 'overig', p_belangrijk: keuze.hrbelang === 'ja'})
+    .then(laadHerhaal).then(function(){ $('hrFout').textContent = ''; toonOpties('herhaal'); return laad(); })
+    .catch(function(err){ $('hrFout').textContent = 'Opslaan mislukt: ' + err.message; });
+};
+
+/* Koppel-link voor de telefoon: dezelfde link als de QR-code van koppelen.html */
+$('kKopieer').onclick = function(){
+  var uit = $('kKopieerUit');
+  if (demo || !koppeling){ uit.textContent = 'Dit kan pas als het scherm gekoppeld is.'; return; }
+  var s = btoa(unescape(encodeURIComponent(JSON.stringify({u: koppeling.url, k: koppeling.key, t: koppeling.token})))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  var link = location.href.split('#')[0] + '#koppel=' + s;
+  var klaar = function(){ uit.textContent = 'Gekopieerd. Stuur de link naar je eigen telefoon en open hem daar.'; };
+  var oud = function(){
+    var ta = document.createElement('textarea'); ta.value = link; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, link.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+    if (ok) klaar(); else uit.textContent = 'Kopiëren lukt niet op dit apparaat. Gebruik de QR-code van koppelen.html.';
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(klaar, oud); else oud();
 };
 
 /* Klok, verversen, nachtstand */
 var wakkerTot = 0;
+function minuten(s, standaard){ var m = /^(\d{2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : standaard; }
 function tik(){
   var n = new Date();
   $('klok').textContent = tijd(n);
   $('datum').textContent = DAGEN[n.getDay()] + ' ' + n.getDate() + ' ' + MAANDEN[n.getMonth()];
-  var min = n.getHours() * 60 + n.getMinutes();
-  $('nacht').className = 'nacht' + ((min >= 22 * 60 || min < 6 * 60 + 30) && Date.now() > wakkerTot ? ' aan' : '');
+  // Nachtstand: tussen de ingestelde tijden donker, met de klok en het eerste punt van de volgende dag.
+  var min = n.getHours() * 60 + n.getMinutes(), nt = isObject(opties.nacht) ? opties.nacht : {};
+  var van = minuten(nt.van, 22 * 60), tot = minuten(nt.tot, 6 * 60 + 30);
+  var inNacht = van > tot ? (min >= van || min < tot) : (min >= van && min < tot);
+  var donker = mod('nacht') && inNacht && Date.now() > wakkerTot;
+  $('nacht').className = 'nacht' + (donker ? ' aan' : '');
+  if (donker){
+    var avond = van > tot && min >= van, dag = plusDagen(vandaag(), avond ? 1 : 0), dk = sleutel(dag);
+    var eerst = data ? metTijd(dk)[0] : null, taken = data ? (data.taken || []).filter(function(t){ return t.datum === dk && !t.gedaan; }).length : 0;
+    $('nachtKlok').textContent = tijd(n);
+    $('nachtTekst').innerHTML = (eerst ? (avond ? 'Morgen' : 'Vandaag') + ' eerst: ' + tijd(new Date(eerst.s)) + ' ' + esc(eerst.titel)
+        : taken ? (avond ? 'Morgen' : 'Vandaag') + ': ' + taken + (taken === 1 ? ' taak' : ' taken') : '') + '<small>Tik om het scherm te wekken</small>';
+  }
+  if (data && !donker) tekenBoven();
   if (n.getHours() === 4 && n.getMinutes() < 1 && !demo) location.reload();
 }
 $('nacht').onclick = function(){ wakkerTot = Date.now() + 2 * 60 * 1000; tik(); };
