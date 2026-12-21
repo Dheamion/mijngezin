@@ -130,7 +130,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .it.gedaan .chk:after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid var(--creme);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .it.gedaan .ti{text-decoration:line-through;color:#6C7C82;font-weight:500}
 /* Belangrijk: rood ingekleurd en knipperend tot de taak is afgevinkt of de afspraak voorbij is */
-.it.belangrijk{background:rgba(214,40,40,.30);border-color:#D62828;-webkit-animation:alarm 1.4s ease-in-out infinite;animation:alarm 1.4s ease-in-out infinite}
+.it.belangrijk,.ev.belangrijk{background:rgba(214,40,40,.30);border-color:#D62828;-webkit-animation:alarm 1.4s ease-in-out infinite;animation:alarm 1.4s ease-in-out infinite}
 .it.belangrijk .ti{font-weight:700}
 .p-belangrijk{background:#D62828;color:#fff}
 @-webkit-keyframes alarm{0%,100%{background:rgba(214,40,40,.22);box-shadow:0 0 0 0 rgba(214,40,40,0)}50%{background:rgba(214,40,40,.62);box-shadow:0 0 0 3px rgba(214,40,40,.6)}}
@@ -146,6 +146,45 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .strip .it{width:auto;flex:none;padding:6px 16px 6px 8px;margin:0 8px 0 0;align-items:center;min-height:48px}
 .strip .vink{width:42px;justify-content:center}
 .strip .ti{font-size:17px;white-space:nowrap}
+
+/* Agendaweergave: balk met keuze (overzicht, dag, werkweek, week, maand) en het rooster zelf */
+[hidden]{display:none!important}
+.bar{display:flex;align-items:center;flex-wrap:wrap;border-radius:22px;padding:6px 10px;margin-bottom:14px}
+.bar .keus button{margin:2px 6px 2px 0;min-height:40px;padding:0 14px}
+.bar-nav{display:flex;align-items:center;margin-left:auto}
+.bar-nav button{margin:2px 0 2px 6px;min-height:40px;padding:0 14px}
+.bar-titel{font-size:19px;font-weight:600;margin:0 8px 0 14px;white-space:nowrap}
+.agenda{border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px}
+.ag-kop{display:flex;flex:none;border-bottom:1px solid rgba(31,51,60,.2);max-height:38%;overflow-y:auto}
+.ag-goot{width:52px;flex:none;position:relative}
+.ag-dagkop{flex:1;padding:2px 4px 4px;border-left:1px solid rgba(31,51,60,.12)}
+.ag-dagnaam{display:inline-block;border:0;background:none;padding:2px 9px;margin-bottom:3px;font-size:15px;font-weight:600;color:var(--gedempt);border-radius:999px}
+.ag-dagnaam b{font-size:20px;color:var(--tekst);font-weight:700}
+.nu>.ag-dagnaam{background:var(--groen);color:var(--creme)}.nu>.ag-dagnaam b{color:var(--creme)}
+.ag-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.ag-raster{display:flex;position:relative}
+.ag-uur{position:absolute;right:8px;font-size:12px;color:var(--gedempt);margin-top:-9px;font-variant-numeric:tabular-nums}
+.ag-kol{flex:1;position:relative;border-left:1px solid rgba(31,51,60,.12);
+  background-image:repeating-linear-gradient(to bottom,rgba(31,51,60,.15) 0,rgba(31,51,60,.15) 1px,transparent 1px,transparent 46px)}
+.ag-kol.nu{background-color:rgba(42,157,143,.1)}
+.ag-nu{position:absolute;left:0;right:0;height:2px;background:#D62828;z-index:2}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--diep);border-radius:7px;background:rgba(255,255,255,.75);padding:2px 6px;margin:0 0 3px;
+  font-size:13px;line-height:1.3;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--tekst)}
+.ev b{font-weight:700;font-variant-numeric:tabular-nums}
+.ev.blok{position:absolute;margin:0;white-space:normal;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(31,51,60,.2);z-index:1}
+.ev.blok small{display:block;font-weight:500;color:var(--gedempt)}
+.ev.taakje{border-left-color:var(--oranje)}
+.ev.gedaan{opacity:.55;text-decoration:line-through}
+.rondje{display:inline-block;padding:0 6px 0 1px;text-decoration:none}
+.mnd-kop{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:none;font-size:13px;font-weight:600;color:var(--gedempt);padding:0 0 4px}
+.mnd-kop div{padding-left:10px}
+.mnd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1;min-height:0}
+.mnd-dag{border-top:1px solid rgba(31,51,60,.16);border-left:1px solid rgba(31,51,60,.1);padding:2px 3px;overflow:hidden}
+.mnd-dag .ag-dagnaam{font-size:14px;margin-bottom:1px;color:var(--tekst)}
+.mnd-dag.buiten{opacity:.5}
+.mnd-dag.nu{background:rgba(42,157,143,.13)}
+.mnd-meer{display:block;border:0;background:none;font-size:12px;color:var(--gedempt);padding:0 6px;font-weight:600}
+@media screen and (max-width:700px){.agenda{height:75vh}.bar-nav{margin-left:0}.ag-goot{width:40px}}
 
 /* Vensters (melkglas, hier wél vervagen) */
 .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(14,30,36,.42);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
@@ -259,8 +298,13 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <div>
       <div class="melding glas-melk" id="melding" hidden></div>
       <div id="voorstellen"></div>
+      <div class="bar glas-melk">
+        <div class="keus" id="kWeergave"></div>
+        <div class="bar-nav" id="barNav" hidden><button class="btn2" type="button" id="agVandaag">Vandaag</button><button class="btn2" type="button" id="agTerug" aria-label="Vorige">‹</button><button class="btn2" type="button" id="agVerder" aria-label="Volgende">›</button><span class="bar-titel" id="agTitel"></span></div>
+      </div>
     </div>
-    <div class="cols">
+    <section class="agenda glas-melk" id="agenda" hidden></section>
+    <div class="cols" id="cols">
       <section class="col glas-melk"><h2 id="hVandaag"></h2><div class="lijst" id="lVandaag"></div></section>
       <section class="col glas-melk"><h2 id="hMorgen"></h2><div class="lijst" id="lMorgen"></div></section>
       <section class="col col-week glas-melk"><h2>Komende dagen</h2><div class="lijst" id="lWeek"></div></section>
@@ -506,7 +550,7 @@ function laad(){
       melding(m); teken();
     })
     .catch(function(e){ zetStatus('Geen verbinding'); melding('Kan Supabase niet bereiken (' + e.message + '). Laatste gegevens blijven staan.'); if (data) teken(); })
-    .then(function(){ bezig = false; });
+    .then(function(){ bezig = false; return laadAgenda(); });
 }
 function storingTekst(lijst){
   return (lijst || []).map(function(s){
@@ -574,8 +618,149 @@ function teken(){
   var ooit = (data.taken || []).filter(function(t){ return !t.datum; });
   ooit.sort(function(x, y){ return (x.gedaan ? 1 : 0) - (y.gedaan ? 1 : 0); });
   $('lOoit').innerHTML = ooit.length ? ooit.map(function(t){ return rijTaak(t, {kort: true}); }).join('') : '<div class="leeg" style="padding:12px 0">Geen losse klussen.</div>';
-  tekenVoorstellen(); tekenZijbalk();
+  tekenVoorstellen(); tekenZijbalk(); tekenAgenda();
 }
+
+/* ---------- Agendaweergave (dag, werkweek, week, maand) ---------- */
+// 'overzicht' is het gewone bord. De andere weergaven halen hun eigen periode op met scherm_periode.
+// agAnker = de gekozen datum; null betekent "vandaag" en loopt dus vanzelf mee met de dag.
+var WEERGAVEN = [['overzicht', 'Overzicht'], ['dag', 'Dag'], ['werkweek', 'Werkweek'], ['week', 'Week'], ['maand', 'Maand']];
+var weergave = 'overzicht', agAnker = null, agData = null, agVraag = '', agScrollTop = null;
+var UUR = 46, DAGKORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+try { var wv_ = localStorage.getItem('mijngezin.weergave'); if (/^(dag|werkweek|week|maand)$/.test(wv_ || '')) weergave = wv_; } catch (e) {}
+function agStart(){ return agAnker || vandaag(); }
+function maandag(d){ return plusDagen(d, -((d.getDay() + 6) % 7)); }
+function agDagen(){
+  var a = agStart(), r = [], i, s;
+  if (weergave === 'dag') return [a];
+  if (weergave !== 'maand'){ s = maandag(a); for (i = 0; i < (weergave === 'week' ? 7 : 5); i++) r.push(plusDagen(s, i)); return r; }
+  s = maandag(new Date(a.getFullYear(), a.getMonth(), 1));
+  var laatste = new Date(a.getFullYear(), a.getMonth() + 1, 0);
+  for (i = 0; i < 42; i++){ var d = plusDagen(s, i); if (i % 7 === 0 && d > laatste) break; r.push(d); }
+  return r;
+}
+function agTitelTekst(dgn){
+  var a = agStart(), s = dgn[0], e = dgn[dgn.length - 1];
+  if (weergave === 'maand') return MAANDEN[a.getMonth()] + ' ' + a.getFullYear();
+  if (weergave === 'dag') return dagTekst(a) + ' ' + a.getFullYear();
+  return s.getDate() + (s.getMonth() !== e.getMonth() ? ' ' + MAANDEN[s.getMonth()] : '') + ' – ' + e.getDate() + ' ' + MAANDEN[e.getMonth()] + ' ' + e.getFullYear();
+}
+function laadAgenda(){
+  if (weergave === 'overzicht' || !data || demo) return Promise.resolve();
+  var dgn = agDagen(), van = sleutel(dgn[0]), tot = sleutel(dgn[dgn.length - 1]), vraag = van + tot;
+  agVraag = vraag;
+  return rpc('scherm_periode', {p_token: koppeling.token, p_van: van, p_tot: tot})
+    .then(function(d){ if (agVraag !== vraag) return; agData = d; tekenAgenda(); })
+    .catch(function(e){ if (agVraag === vraag && !agData) $('agenda').innerHTML = '<div class="leeg">Agenda laden mislukt: ' + esc(e.message) + '</div>'; });
+}
+function zetWeergave(w){
+  weergave = w; agScrollTop = null;
+  try { localStorage.setItem('mijngezin.weergave', w); } catch (e) {}
+  tekenAgenda(); laadAgenda();
+}
+function agStap(n){
+  var a = agStart();
+  agAnker = weergave === 'maand' ? new Date(a.getFullYear(), a.getMonth() + n, 1) : plusDagen(a, n * (weergave === 'dag' ? 1 : 7));
+  tekenAgenda(); laadAgenda();
+}
+// Wat er op één dag staat: afspraken van de hele dag, afspraken met een tijd, en taken.
+function agDag(dk){
+  var r = {heel: [], tijd: [], taken: []};
+  (agData.afspraken || []).forEach(function(a){
+    var s = sleutel(ts(a.start)), e = a.eind ? sleutel(new Date(ts(a.eind).getTime() - 1)) : s;
+    if (s <= dk && dk <= e) (a.hele_dag ? r.heel : r.tijd).push(a);
+  });
+  r.taken = (agData.taken || []).filter(function(t){ return t.datum === dk; });
+  return r;
+}
+var HEX = /^#[0-9A-Fa-f]{6}$/;
+function agKleur(a){ var k = kindVan(a.kind_id); return HEX.test(a.bron_kleur || '') ? a.bron_kleur : (k && HEX.test(k.kleur || '') ? k.kleur : '#264653'); }
+function chipAfspraak(a, metTijd){
+  return '<button type="button" class="ev' + (a.belangrijk ? ' belangrijk' : '') + '" style="border-left-color:' + agKleur(a) + '" data-afspraak="' + esc(a.id) + '">' +
+    (metTijd && !a.hele_dag ? '<b>' + tijd(ts(a.start)) + '</b> ' : '') + esc(a.titel) + '</button>';
+}
+function chipTaak(t){
+  return '<button type="button" class="ev taakje' + (t.gedaan ? ' gedaan' : '') + (t.belangrijk && !t.gedaan ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '">' +
+    '<span class="rondje" data-vink="1" title="Afvinken">' + (t.gedaan ? '✓' : '○') + '</span>' + esc(t.titel) + '</button>';
+}
+// Afspraken met een tijd als blokken in de dagkolom; wat overlapt komt naast elkaar.
+function agBlokken(lijst, d){
+  var d0 = d.getTime(), d1 = plusDagen(d, 1).getTime(), html = '', groep = [], gEind = 0;
+  var ev = lijst.map(function(a){
+    var s = Math.max(ts(a.start).getTime(), d0), e = Math.min(a.eind ? ts(a.eind).getTime() : s, d1);
+    return {a: a, s: s, e: Math.min(Math.max(e, s + 30 * 60000), Math.max(d1, s + 30 * 60000))};
+  });
+  ev.sort(function(x, y){ return x.s - y.s || y.e - x.e; });
+  function klaar(){
+    var n = 0; groep.forEach(function(x){ n = Math.max(n, x.k + 1); });
+    groep.forEach(function(x){
+      var a = x.a, top = (x.s - d0) / 3600000 * UUR, h = Math.max((x.e - x.s) / 3600000 * UUR - 2, 20);
+      html += '<button type="button" class="ev blok' + (a.belangrijk ? ' belangrijk' : '') + '" data-afspraak="' + esc(a.id) + '" style="top:' + top.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;left:' + (x.k * 100 / n).toFixed(2) + '%;width:' + (100 / n).toFixed(2) + '%;border-left-color:' + agKleur(a) + '">' +
+        '<b>' + tijd(ts(a.start)) + '</b> ' + esc(a.titel) + (a.locatie ? '<small>' + esc(a.locatie) + '</small>' : '') + '</button>';
+    });
+    groep = [];
+  }
+  ev.forEach(function(x){
+    if (groep.length && x.s >= gEind) klaar();
+    var bezet = {}, k = 0;
+    groep.forEach(function(y){ if (y.e > x.s) bezet[y.k] = 1; });
+    while (bezet[k]) k++;
+    x.k = k; groep.push(x); gEind = groep.length === 1 ? x.e : Math.max(gEind, x.e);
+  });
+  if (groep.length) klaar();
+  return html;
+}
+function tekenRooster(dgn){
+  var vk = sleutel(vandaag()), kop = '', kol = '', uren = '', i, n = new Date();
+  for (i = 1; i < 24; i++) uren += '<div class="ag-uur" style="top:' + (i * UUR) + 'px">' + pad(i) + ':00</div>';
+  dgn.forEach(function(d){
+    var dk = sleutel(d), x = agDag(dk), nu = dk === vk;
+    kop += '<div class="ag-dagkop' + (nu ? ' nu' : '') + '"><button type="button" class="ag-dagnaam" data-dag="' + dk + '">' + DAGKORT[d.getDay()] + ' <b>' + d.getDate() + '</b></button>' +
+      x.heel.map(function(a){ return chipAfspraak(a); }).join('') + x.taken.map(chipTaak).join('') + '</div>';
+    kol += '<div class="ag-kol' + (nu ? ' nu' : '') + '">' + agBlokken(x.tijd, d) +
+      (nu ? '<div class="ag-nu" style="top:' + ((n.getHours() * 60 + n.getMinutes()) / 60 * UUR).toFixed(1) + 'px"></div>' : '') + '</div>';
+  });
+  $('agenda').innerHTML = '<div class="ag-kop" id="agKop"><div class="ag-goot"></div>' + kop + '</div>' +
+    '<div class="ag-scroll" id="agScroll"><div class="ag-raster" style="height:' + (24 * UUR) + 'px"><div class="ag-goot">' + uren + '</div>' + kol + '</div></div>';
+  var sc = $('agScroll');
+  $('agKop').style.paddingRight = (sc.offsetWidth - sc.clientWidth) + 'px';
+  sc.scrollTop = agScrollTop == null ? 7 * UUR : agScrollTop;
+  sc.onscroll = function(){ agScrollTop = sc.scrollTop; };
+}
+function tekenMaand(dgn){
+  var vk = sleutel(vandaag()), m = agStart().getMonth(), rijen = dgn.length / 7;
+  var max = Math.max(1, Math.floor((($('agenda').clientHeight - 44) / rijen - 30) / 23));
+  var h = '<div class="mnd-kop">' + [1, 2, 3, 4, 5, 6, 0].map(function(i){ return '<div>' + DAGKORT[i] + '</div>'; }).join('') + '</div>' +
+    '<div class="mnd" style="grid-template-rows:repeat(' + rijen + ',minmax(0,1fr))">';
+  dgn.forEach(function(d){
+    var dk = sleutel(d), x = agDag(dk);
+    var items = x.heel.map(function(a){ return chipAfspraak(a); }).concat(x.tijd.map(function(a){ return chipAfspraak(a, true); }), x.taken.map(chipTaak));
+    var teveel = items.length > max, toon = teveel ? items.slice(0, max - 1) : items;
+    h += '<div class="mnd-dag' + (dk === vk ? ' nu' : '') + (d.getMonth() !== m ? ' buiten' : '') + '"><button type="button" class="ag-dagnaam" data-dag="' + dk + '">' + d.getDate() + '</button>' +
+      toon.join('') + (teveel ? '<button type="button" class="mnd-meer" data-dag="' + dk + '">+' + (items.length - toon.length) + ' meer</button>' : '') + '</div>';
+  });
+  $('agenda').innerHTML = h + '</div>';
+}
+function tekenAgenda(){
+  var aan = weergave !== 'overzicht';
+  $('cols').hidden = aan; $('agenda').hidden = !aan; $('barNav').hidden = !aan;
+  $('kWeergave').innerHTML = WEERGAVEN.map(function(w){ return '<button type="button" data-weergave="' + w[0] + '" class="' + (weergave === w[0] ? 'aan' : '') + '">' + w[1] + '</button>'; }).join('');
+  if (!aan) return;
+  if (demo) agData = data;
+  var dgn = agDagen(); $('agTitel').textContent = agTitelTekst(dgn);
+  if (!agData){ $('agenda').innerHTML = '<div class="leeg">Agenda laden…</div>'; return; }
+  if (weergave === 'maand') tekenMaand(dgn); else tekenRooster(dgn);
+}
+$('kWeergave').onclick = function(e){ var w = e.target.getAttribute && e.target.getAttribute('data-weergave'); if (w && w !== weergave) zetWeergave(w); };
+$('agVandaag').onclick = function(){ agAnker = null; agScrollTop = null; tekenAgenda(); laadAgenda(); };
+$('agTerug').onclick = function(){ agStap(-1); };
+$('agVerder').onclick = function(){ agStap(1); };
+// Tik op een dagnummer of op "+ meer": die dag openen.
+$('agenda').onclick = function(e){
+  var b = e.target; while (b && b !== this && !(b.getAttribute && b.getAttribute('data-dag'))) b = b.parentNode;
+  if (!b || b === this) return;
+  agAnker = vanSleutel(b.getAttribute('data-dag')); zetWeergave('dag');
+};
 function tekenVoorstellen(){
   $('voorstellen').innerHTML = (data.voorstellen || []).map(function(b){
     var v = b.voorstel || {}, acties = v.acties || [];
@@ -763,7 +948,12 @@ $('bLijst').onclick = function(e){
 };
 
 /* ---------- Acties ---------- */
-function vindTaak(id){ var ts_ = data.taken || []; for (var i = 0; i < ts_.length; i++) if (ts_[i].id === id) return ts_[i]; return null; }
+// Een taak kan twee keer in het geheugen staan: in het overzicht en in de agendaweergave.
+function takenMetId(id){
+  var alle = (data.taken || []).concat(agData && agData !== data ? agData.taken || [] : []);
+  return alle.filter(function(t){ return t.id === id; });
+}
+function vindTaak(id){ return takenMetId(id)[0] || null; }
 document.addEventListener('click', function(e){
   var el = e.target;
   var vink = false;
@@ -778,9 +968,10 @@ document.addEventListener('click', function(e){
   if (id){
     var t = vindTaak(id); if (!t) return;
     if (!vink){ openNieuw(t); return; }
-    t.gedaan = !t.gedaan; teken();
-    if (!demo) rpc('scherm_taak_afvinken', {p_token: koppeling.token, p_taak: id, p_gedaan: t.gedaan})
-      .catch(function(err){ t.gedaan = !t.gedaan; teken(); melding('Afvinken mislukt: ' + err.message); });
+    var nieuw = !t.gedaan, zet = function(w){ takenMetId(id).forEach(function(x){ x.gedaan = w; }); teken(); };
+    zet(nieuw);
+    if (!demo) rpc('scherm_taak_afvinken', {p_token: koppeling.token, p_taak: id, p_gedaan: nieuw})
+      .catch(function(err){ zet(!nieuw); melding('Afvinken mislukt: ' + err.message); });
     return;
   }
   var bid = el.getAttribute('data-voorstel'), ok = el.getAttribute('data-ok') === '1';
@@ -872,7 +1063,7 @@ function wanneerTekst(a){
   return sleutel(e) === sleutel(s) ? dag(s) + ' · ' + tijd(s) + '–' + tijd(e) : dag(s) + ' ' + tijd(s) + ' t/m ' + dag(e) + ' ' + tijd(e);
 }
 function toonAfspraak(id){
-  var a = (data.afspraken || []).filter(function(x){ return x.id === id; })[0]; if (!a) return;
+  var a = (data.afspraken || []).concat(agData && agData !== data ? agData.afspraken || [] : []).filter(function(x){ return x.id === id; })[0]; if (!a) return;
   var k = kindVan(a.kind_id);
   $('dBron').textContent = a.bron || (vanSchool(a) ? SCHOOL : 'Agenda');
   $('dTitel').textContent = a.titel;
