@@ -129,6 +129,12 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .it.gedaan .chk{background:var(--groen);border-color:var(--groen)}
 .it.gedaan .chk:after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid var(--creme);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .it.gedaan .ti{text-decoration:line-through;color:#6C7C82;font-weight:500}
+/* Belangrijk: rood ingekleurd en knipperend tot de taak is afgevinkt of de afspraak voorbij is */
+.it.belangrijk{background:rgba(214,40,40,.30);border-color:#D62828;-webkit-animation:alarm 1.4s ease-in-out infinite;animation:alarm 1.4s ease-in-out infinite}
+.it.belangrijk .ti{font-weight:700}
+.p-belangrijk{background:#D62828;color:#fff}
+@-webkit-keyframes alarm{0%,100%{background:rgba(214,40,40,.22);box-shadow:0 0 0 0 rgba(214,40,40,0)}50%{background:rgba(214,40,40,.62);box-shadow:0 0 0 3px rgba(214,40,40,.6)}}
+@keyframes alarm{0%,100%{background:rgba(214,40,40,.22);box-shadow:0 0 0 0 rgba(214,40,40,0)}50%{background:rgba(214,40,40,.62);box-shadow:0 0 0 3px rgba(214,40,40,.6)}}
 .pil{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;margin-right:6px;vertical-align:0}
 .p-school{background:rgba(42,157,143,.2);color:#145249}.p-huis{background:rgba(233,196,106,.45);color:#5A4410}
 .p-boodschap{background:rgba(244,162,97,.32);color:#6B3410}.p-overig{background:rgba(31,51,60,.09);color:var(--gedempt)}
@@ -272,6 +278,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <label>Wanneer</label><div class="keus" id="kWanneer"></div>
     <input type="date" id="nDatum" hidden>
     <label>Soort</label><div class="keus" id="kSoort"></div>
+    <label>Belangrijk <span style="color:var(--gedempt)">(knippert rood tot de taak is afgevinkt)</span></label><div class="keus" id="kBelang"></div>
     <div class="fout" id="nFout"></div>
     <div class="acties"><button class="btn-rood" type="button" id="nVerwijder" hidden>Verwijderen</button><button class="btn2" type="button" id="nAnnuleer">Annuleren</button><button class="btn" type="submit" id="nOpslaan">Toevoegen</button></div>
   </form>
@@ -282,7 +289,8 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <div class="lbl" id="dBron" style="color:var(--gedempt)"></div>
     <h3 id="dTitel" style="margin-top:6px"></h3>
     <dl id="dInhoud" style="margin:0"></dl>
-    <div class="acties"><button class="btn" type="button" id="dSluit">Sluiten</button></div>
+    <div class="fout" id="dFout"></div>
+    <div class="acties"><button class="btn2" type="button" id="dBelang" style="margin-left:0;margin-right:auto">Belangrijk maken</button><button class="btn" type="button" id="dSluit">Sluiten</button></div>
   </div>
 </div>
 
@@ -522,13 +530,15 @@ function rijAfspraak(a){
   var t = a.hele_dag ? '<div class="t hd">hele dag</div>' : '<div class="t">' + tijd(s) + '</div>';
   var bron = vanSchool(a) ? '<span class="pil p-parro">' + bolletje(a.bron_kleur) + esc(a.bron || SCHOOL) + '</span>' : '<span>' + bolletje(a.bron_kleur) + esc(a.bron || '') + '</span>';
   var extra = (a.locatie ? '<span>' + esc(a.locatie) + '</span>' : '') + (a.beschrijving ? '<span class="pil p-overig">Notitie</span>' : '');
-  return '<button type="button" class="it afspr" data-afspraak="' + esc(a.id) + '">' + t + '<div class="b"><div class="ti">' + esc(a.titel) + '</div><div class="sub">' + kindLabel(k) + bron + extra + '</div></div></button>';
+  var bel = a.belangrijk ? '<span class="pil p-belangrijk">Belangrijk</span>' : '';
+  return '<button type="button" class="it afspr' + (a.belangrijk ? ' belangrijk' : '') + '" data-afspraak="' + esc(a.id) + '">' + t + '<div class="b"><div class="ti">' + esc(a.titel) + '</div><div class="sub">' + bel + kindLabel(k) + bron + extra + '</div></div></button>';
 }
 function rijTaak(t, opties){
   opties = opties || {};
   var k = kindVan(t.kind_id), laat = !t.gedaan && t.datum && t.datum < sleutel(vandaag());
-  var pillen = (laat ? '<span class="pil p-laat">Te laat</span>' : '') + '<span class="pil p-' + esc(t.categorie) + '">' + esc(CAT[t.categorie] || t.categorie) + '</span>';
-  return '<button type="button" class="it taak' + (t.gedaan ? ' gedaan' : '') + '" data-taak="' + esc(t.id) + '" aria-pressed="' + (t.gedaan ? 'true' : 'false') + '">' +
+  var bel = !!t.belangrijk && !t.gedaan;
+  var pillen = (bel ? '<span class="pil p-belangrijk">Belangrijk</span>' : '') + (laat ? '<span class="pil p-laat">Te laat</span>' : '') + '<span class="pil p-' + esc(t.categorie) + '">' + esc(CAT[t.categorie] || t.categorie) + '</span>';
+  return '<button type="button" class="it taak' + (t.gedaan ? ' gedaan' : '') + (bel ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '" aria-pressed="' + (t.gedaan ? 'true' : 'false') + '">' +
     '<span class="vink" data-vink="1" title="Afvinken"><span class="chk" aria-hidden="true"></span></span><div class="b"><div class="ti">' + esc(t.titel) + '</div>' +
     (opties.kort ? '' : '<div class="sub">' + (t.tijd ? '<span>' + esc(String(t.tijd).slice(0, 5)) + '</span>' : '') + pillen + kindLabel(k) + '</div>') + '</div></button>';
 }
@@ -801,7 +811,7 @@ function openNieuw(t){
   if (t){
     wanneer = !t.datum ? 'geen' : t.datum === sleutel(vandaag()) ? 'vandaag' : t.datum === sleutel(plusDagen(vandaag(), 1)) ? 'morgen' : 'datum';
   }
-  keuze = {wie: t ? (t.kind_id || null) : null, wanneer: wanneer, soort: t ? t.categorie : 'overig'};
+  keuze = {wie: t ? (t.kind_id || null) : null, wanneer: wanneer, soort: t ? t.categorie : 'overig', belang: t && t.belangrijk ? 'ja' : 'nee'};
   $('tNieuw').textContent = t ? 'Taak wijzigen' : 'Nieuwe taak';
   $('nOpslaan').textContent = t ? 'Opslaan' : 'Toevoegen';
   $('nVerwijder').hidden = !t; $('nVerwijder').textContent = 'Verwijderen';
@@ -809,6 +819,7 @@ function openNieuw(t){
   knoppen('kWie', wie, 'wie');
   knoppen('kWanneer', [['vandaag', 'Vandaag'], ['morgen', 'Morgen'], ['datum', 'Kies datum'], ['geen', 'Geen datum']], 'wanneer');
   knoppen('kSoort', [['school', 'School'], ['huis', 'Huis'], ['boodschap', 'Boodschap'], ['overig', 'Overig']], 'soort');
+  knoppen('kBelang', [['nee', 'Normaal'], ['ja', 'Belangrijk']], 'belang');
   $('nTitel').value = t ? t.titel : ''; $('nDatum').value = t && wanneer === 'datum' ? t.datum : sleutel(plusDagen(vandaag(), 2)); $('nDatum').hidden = wanneer !== 'datum'; $('nFout').textContent = '';
   $('ovNieuw').className = 'ov open'; setTimeout(function(){ $('nTitel').focus(); }, 50);
 }
@@ -829,14 +840,19 @@ $('fNieuw').onsubmit = function(e){
   if (!titel){ $('nFout').textContent = 'Vul in wat er moet gebeuren.'; return; }
   var w = keuze.wanneer, datum = w === 'vandaag' ? sleutel(vandaag()) : w === 'morgen' ? sleutel(plusDagen(vandaag(), 1)) : w === 'datum' ? $('nDatum').value : null;
   if (w === 'datum' && !/^\d{4}-\d{2}-\d{2}$/.test(datum || '')){ $('nFout').textContent = 'Kies een datum.'; return; }
-  var t = bewerkTaak;
+  var t = bewerkTaak, belang = keuze.belang === 'ja';
   if (demo){
-    if (t){ t.titel = titel; t.datum = datum; t.kind_id = keuze.wie; t.categorie = keuze.soort; }
-    else data.taken.push({id: 'n' + Date.now(), titel: titel, datum: datum, kind_id: keuze.wie, categorie: keuze.soort, bron: 'scherm'});
+    if (t){ t.titel = titel; t.datum = datum; t.kind_id = keuze.wie; t.categorie = keuze.soort; t.belangrijk = belang; }
+    else data.taken.push({id: 'n' + Date.now(), titel: titel, datum: datum, kind_id: keuze.wie, categorie: keuze.soort, bron: 'scherm', belangrijk: belang});
     sluit('ovNieuw'); teken(); return;
   }
   (t ? rpc('scherm_taak_wijzigen', {p_token: koppeling.token, p_taak: t.id, p_titel: titel, p_datum: datum, p_kind: keuze.wie, p_categorie: keuze.soort})
      : rpc('scherm_taak_toevoegen', {p_token: koppeling.token, p_titel: titel, p_datum: datum, p_kind: keuze.wie, p_categorie: keuze.soort}))
+    .then(function(nieuwId){
+      var id = t ? t.id : nieuwId;
+      if (!id || belang === !!(t && t.belangrijk)) return null;
+      return rpc('scherm_belangrijk_zetten', {p_token: koppeling.token, p_soort: 'taak', p_id: id, p_aan: belang});
+    })
     .then(function(){ sluit('ovNieuw'); return laad(); })
     .catch(function(err){ $('nFout').textContent = 'Opslaan mislukt: ' + err.message; });
 };
@@ -864,9 +880,22 @@ function toonAfspraak(id){
     (a.locatie ? '<dt>Waar</dt><dd>' + linkjes(a.locatie) + '</dd>' : '') +
     (k ? '<dt>Voor</dt><dd>' + kindLabel(k) + '</dd>' : '') +
     '<dt>Notitie</dt><dd class="notitie">' + (a.beschrijving ? linkjes(a.beschrijving) : '<span style="color:var(--gedempt)">Geen notitie</span>') + '</dd>';
+  detailAfspraak = a; $('dFout').textContent = '';
+  $('dBelang').textContent = a.belangrijk ? 'Niet meer belangrijk' : 'Belangrijk maken';
   $('ovDetail').className = 'ov open';
 }
+var detailAfspraak = null;
 $('dSluit').onclick = function(){ sluit('ovDetail'); };
+// Belangrijk: het blok knippert rood tot de afspraak voorbij is.
+$('dBelang').onclick = function(){
+  var a = detailAfspraak; if (!a) return;
+  var aan = !a.belangrijk;
+  if (demo){ a.belangrijk = aan; sluit('ovDetail'); teken(); return; }
+  $('dFout').textContent = '';
+  rpc('scherm_belangrijk_zetten', {p_token: koppeling.token, p_soort: 'afspraak', p_id: a.id, p_aan: aan})
+    .then(function(){ sluit('ovDetail'); return laad(); })
+    .catch(function(err){ $('dFout').textContent = 'Opslaan mislukt: ' + err.message; });
+};
 
 /* Afspraak toevoegen (in de eigen agenda in de database) */
 var aKeuze = {agenda: null, wanneer: 'vandaag', tijd: 'tijd'};
