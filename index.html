@@ -321,6 +321,8 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <label>Voor wie</label><div class="keus" id="kWie"></div>
     <label>Wanneer</label><div class="keus" id="kWanneer"></div>
     <input type="date" id="nDatum" hidden>
+    <label for="nTijd">Tijd <span style="color:var(--gedempt)">(mag leeg blijven)</span></label>
+    <div class="tijden"><input type="time" id="nTijd"><button class="btn2" type="button" id="nTijdWis" style="margin-left:10px">Geen tijd</button></div>
     <label>Soort</label><div class="keus" id="kSoort"></div>
     <label>Belangrijk <span style="color:var(--gedempt)">(knippert rood tot de taak is afgevinkt)</span></label><div class="keus" id="kBelang"></div>
     <div class="fout" id="nFout"></div>
@@ -594,7 +596,7 @@ function dagItems(dk, inclLaat){
   });
   afs.sort(function(x, y){ return (x.hele_dag ? 0 : 1) - (y.hele_dag ? 0 : 1) || ts(x.start) - ts(y.start); });
   var tk = (data.taken || []).filter(function(t){ return t.datum === dk || (inclLaat && t.datum && t.datum < dk && !t.gedaan); });
-  tk.sort(function(x, y){ return (x.gedaan ? 1 : 0) - (y.gedaan ? 1 : 0) || String(x.datum).localeCompare(String(y.datum)); });
+  tk.sort(function(x, y){ return (x.gedaan ? 1 : 0) - (y.gedaan ? 1 : 0) || String(x.datum).localeCompare(String(y.datum)) || String(x.tijd || '99').localeCompare(String(y.tijd || '99')); });
   return afs.map(rijAfspraak).join('') + tk.map(function(t){ return rijTaak(t); }).join('');
 }
 function kop(titel, sub){ return esc(titel) + '<small>' + esc(sub) + '</small>'; }
@@ -681,20 +683,31 @@ function chipAfspraak(a, metTijd){
 }
 function chipTaak(t){
   return '<button type="button" class="ev taakje' + (t.gedaan ? ' gedaan' : '') + (t.belangrijk && !t.gedaan ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '">' +
-    '<span class="rondje" data-vink="1" title="Afvinken">' + (t.gedaan ? '✓' : '○') + '</span>' + esc(t.titel) + '</button>';
+    '<span class="rondje" data-vink="1" title="Afvinken">' + (t.gedaan ? '✓' : '○') + '</span>' + (t.tijd ? '<b>' + esc(String(t.tijd).slice(0, 5)) + '</b> ' : '') + esc(t.titel) + '</button>';
 }
 // Afspraken met een tijd als blokken in de dagkolom; wat overlapt komt naast elkaar.
-function agBlokken(lijst, d){
+function agBlokken(lijst, d, taken){
   var d0 = d.getTime(), d1 = plusDagen(d, 1).getTime(), html = '', groep = [], gEind = 0;
   var ev = lijst.map(function(a){
     var s = Math.max(ts(a.start).getTime(), d0), e = Math.min(a.eind ? ts(a.eind).getTime() : s, d1);
     return {a: a, s: s, e: Math.min(Math.max(e, s + 30 * 60000), Math.max(d1, s + 30 * 60000))};
   });
+  // Taken met een tijd staan als blok van een half uur in het rooster.
+  (taken || []).forEach(function(t){
+    var p = String(t.tijd).split(':'), s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]).getTime();
+    ev.push({t: t, s: s, e: s + 30 * 60000});
+  });
   ev.sort(function(x, y){ return x.s - y.s || y.e - x.e; });
   function klaar(){
     var n = 0; groep.forEach(function(x){ n = Math.max(n, x.k + 1); });
     groep.forEach(function(x){
-      var a = x.a, top = (x.s - d0) / 3600000 * UUR, h = Math.max((x.e - x.s) / 3600000 * UUR - 2, 20);
+      var a = x.a, t = x.t, top = (x.s - d0) / 3600000 * UUR, h = Math.max((x.e - x.s) / 3600000 * UUR - 2, 20);
+      var plek = 'top:' + top.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;left:' + (x.k * 100 / n).toFixed(2) + '%;width:' + (100 / n).toFixed(2) + '%';
+      if (t){
+        html += '<button type="button" class="ev blok taakje' + (t.gedaan ? ' gedaan' : '') + (t.belangrijk && !t.gedaan ? ' belangrijk' : '') + '" data-taak="' + esc(t.id) + '" style="' + plek + '">' +
+          '<span class="rondje" data-vink="1" title="Afvinken">' + (t.gedaan ? '✓' : '○') + '</span><b>' + esc(String(t.tijd).slice(0, 5)) + '</b> ' + esc(t.titel) + '</button>';
+        return;
+      }
       html += '<button type="button" class="ev blok' + (a.belangrijk ? ' belangrijk' : '') + '" data-afspraak="' + esc(a.id) + '" style="top:' + top.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;left:' + (x.k * 100 / n).toFixed(2) + '%;width:' + (100 / n).toFixed(2) + '%;border-left-color:' + agKleur(a) + '">' +
         '<b>' + tijd(ts(a.start)) + '</b> ' + esc(a.titel) + (a.locatie ? '<small>' + esc(a.locatie) + '</small>' : '') + '</button>';
     });
@@ -716,8 +729,8 @@ function tekenRooster(dgn){
   dgn.forEach(function(d){
     var dk = sleutel(d), x = agDag(dk), nu = dk === vk;
     kop += '<div class="ag-dagkop' + (nu ? ' nu' : '') + '"><button type="button" class="ag-dagnaam" data-dag="' + dk + '">' + DAGKORT[d.getDay()] + ' <b>' + d.getDate() + '</b></button>' +
-      x.heel.map(function(a){ return chipAfspraak(a); }).join('') + x.taken.map(chipTaak).join('') + '</div>';
-    kol += '<div class="ag-kol' + (nu ? ' nu' : '') + '">' + agBlokken(x.tijd, d) +
+      x.heel.map(function(a){ return chipAfspraak(a); }).join('') + x.taken.filter(function(t){ return !t.tijd; }).map(chipTaak).join('') + '</div>';
+    kol += '<div class="ag-kol' + (nu ? ' nu' : '') + '">' + agBlokken(x.tijd, d, x.taken.filter(function(t){ return !!t.tijd; })) +
       (nu ? '<div class="ag-nu" style="top:' + ((n.getHours() * 60 + n.getMinutes()) / 60 * UUR).toFixed(1) + 'px"></div>' : '') + '</div>';
   });
   $('agenda').innerHTML = '<div class="ag-kop" id="agKop"><div class="ag-goot"></div>' + kop + '</div>' +
@@ -1011,6 +1024,7 @@ function openNieuw(t){
   knoppen('kWanneer', [['vandaag', 'Vandaag'], ['morgen', 'Morgen'], ['datum', 'Kies datum'], ['geen', 'Geen datum']], 'wanneer');
   knoppen('kSoort', [['school', 'School'], ['huis', 'Huis'], ['boodschap', 'Boodschap'], ['overig', 'Overig']], 'soort');
   knoppen('kBelang', [['nee', 'Normaal'], ['ja', 'Belangrijk']], 'belang');
+  $('nTijd').value = t && t.tijd ? String(t.tijd).slice(0, 5) : '';
   $('nTitel').value = t ? t.titel : ''; $('nDatum').value = t && wanneer === 'datum' ? t.datum : sleutel(plusDagen(vandaag(), 2)); $('nDatum').hidden = wanneer !== 'datum'; $('nFout').textContent = '';
   $('ovNieuw').className = 'ov open'; setTimeout(function(){ $('nTitel').focus(); }, 50);
 }
@@ -1025,6 +1039,7 @@ $('nVerwijder').onclick = function(){
     .catch(function(err){ $('nFout').textContent = 'Verwijderen mislukt: ' + err.message; });
 };
 $('nAnnuleer').onclick = function(){ sluit('ovNieuw'); };
+$('nTijdWis').onclick = function(){ $('nTijd').value = ''; };
 $('fNieuw').onsubmit = function(e){
   e.preventDefault();
   var titel = $('nTitel').value.replace(/^\s+|\s+$/g, '');
@@ -1032,17 +1047,26 @@ $('fNieuw').onsubmit = function(e){
   var w = keuze.wanneer, datum = w === 'vandaag' ? sleutel(vandaag()) : w === 'morgen' ? sleutel(plusDagen(vandaag(), 1)) : w === 'datum' ? $('nDatum').value : null;
   if (w === 'datum' && !/^\d{4}-\d{2}-\d{2}$/.test(datum || '')){ $('nFout').textContent = 'Kies een datum.'; return; }
   var t = bewerkTaak, belang = keuze.belang === 'ja';
+  // Een tijd kan alleen bij een taak met een datum.
+  var uur = datum && /^\d{2}:\d{2}/.test($('nTijd').value) ? $('nTijd').value.slice(0, 5) : null;
+  var oudUur = t && t.tijd ? String(t.tijd).slice(0, 5) : null;
+  if ($('nTijd').value && !datum){ $('nFout').textContent = 'Kies ook een dag bij de tijd, of tik op Geen tijd.'; return; }
   if (demo){
-    if (t){ t.titel = titel; t.datum = datum; t.kind_id = keuze.wie; t.categorie = keuze.soort; t.belangrijk = belang; }
-    else data.taken.push({id: 'n' + Date.now(), titel: titel, datum: datum, kind_id: keuze.wie, categorie: keuze.soort, bron: 'scherm', belangrijk: belang});
+    if (t){ t.titel = titel; t.datum = datum; t.tijd = uur; t.kind_id = keuze.wie; t.categorie = keuze.soort; t.belangrijk = belang; }
+    else data.taken.push({id: 'n' + Date.now(), titel: titel, datum: datum, tijd: uur, kind_id: keuze.wie, categorie: keuze.soort, bron: 'scherm', belangrijk: belang});
     sluit('ovNieuw'); teken(); return;
   }
+  var taakId = t ? t.id : null;
   (t ? rpc('scherm_taak_wijzigen', {p_token: koppeling.token, p_taak: t.id, p_titel: titel, p_datum: datum, p_kind: keuze.wie, p_categorie: keuze.soort})
      : rpc('scherm_taak_toevoegen', {p_token: koppeling.token, p_titel: titel, p_datum: datum, p_kind: keuze.wie, p_categorie: keuze.soort}))
     .then(function(nieuwId){
-      var id = t ? t.id : nieuwId;
-      if (!id || belang === !!(t && t.belangrijk)) return null;
-      return rpc('scherm_belangrijk_zetten', {p_token: koppeling.token, p_soort: 'taak', p_id: id, p_aan: belang});
+      if (!taakId) taakId = nieuwId;
+      if (!taakId || uur === oudUur) return null;
+      return rpc('scherm_taak_tijd_zetten', {p_token: koppeling.token, p_taak: taakId, p_tijd: uur});
+    })
+    .then(function(){
+      if (!taakId || belang === !!(t && t.belangrijk)) return null;
+      return rpc('scherm_belangrijk_zetten', {p_token: koppeling.token, p_soort: 'taak', p_id: taakId, p_aan: belang});
     })
     .then(function(){ sluit('ovNieuw'); return laad(); })
     .catch(function(err){ $('nFout').textContent = 'Opslaan mislukt: ' + err.message; });
