@@ -253,7 +253,10 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
 .nacht-klok{font-size:130px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .nacht-tekst{font-size:26px;margin-top:16px;line-height:1.3}
 .nacht-tekst small{display:block;font-size:16px;margin-top:22px;opacity:.7}
-@media (prefers-reduced-motion:reduce){.nacht{transition:none}}
+/* Dimstand: donkere laag over het scherm zolang niemand het aanraakt; één tik haalt hem weg */
+.dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s;z-index:39}
+.dim.aan{opacity:.6;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.nacht,.dim{transition:none}}
 @media (prefers-reduced-transparency:reduce){
   .glas-donker,.side .wk{background:#24434F}.glas-melk,.pnl{background:#F6EEDB}.voorstel{background:#EFD28A}
   .it{background:#FFFDF6}.pnl{-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -583,6 +586,7 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
   </div>
 </div>
 
+<div class="dim" id="dim" aria-hidden="true"></div>
 <div class="nacht" id="nacht"><div class="nacht-klok" id="nachtKlok"></div><div class="nacht-tekst" id="nachtTekst"></div></div>
 
 <script>
@@ -1460,6 +1464,7 @@ var MODULES = [
   ['tas', 'Tas-check', 'Per weekdag een afvinklijstje met spullen die mee moeten.'],
   ['weer', 'Weer', 'Temperatuur en regenkans bij de klok. Kies eerst een plaats.'],
   ['nacht', 'Nachtstand', 'Scherm \'s nachts donker, met alleen de klok en het eerste punt van de volgende dag.'],
+  ['dimmen', 'Dimmen', 'Scherm wordt donkerder als het twee minuten niet is aangeraakt; één tik maakt het weer helder. Alleen op tablet en pc.'],
   ['snelregel', 'Eén regel typen', 'Typ "morgen 15:30 tandarts" en de dag, tijd en persoon worden herkend.'],
   ['snelknoppen', 'Snelknoppen', 'Taken die je vaak toevoegt met één tik.'],
   ['herhalen', 'Herhalende taken', 'Taken die elke week vanzelf terugkomen.'],
@@ -1939,7 +1944,7 @@ $('kKopieer').onclick = function(){
 };
 
 /* Klok, verversen, nachtstand */
-var wakkerTot = 0;
+var wakkerTot = 0, laatstActief = Date.now(), DIM_NA = 2 * 60 * 1000;
 function minuten(s, standaard){ var m = /^(\d{2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : standaard; }
 function tik(){
   var n = new Date();
@@ -1951,6 +1956,9 @@ function tik(){
   var inNacht = van > tot ? (min >= van || min < tot) : (min >= van && min < tot);
   var donker = mod('nacht') && inNacht && Date.now() > wakkerTot;
   $('nacht').className = 'nacht' + (donker ? ' aan' : '');
+  // Dimstand: overdag donkerder zolang niemand het scherm aanraakt. Niet op een telefoon en niet tijdens de nachtstand.
+  var dimAan = mod('dimmen') && !donker && window.innerWidth > 700 && Date.now() - laatstActief >= DIM_NA;
+  $('dim').className = 'dim' + (dimAan ? ' aan' : '');
   if (donker){
     var avond = van > tot && min >= van, dag = plusDagen(vandaag(), avond ? 1 : 0), dk = sleutel(dag);
     var eerst = data ? metTijd(dk)[0] : null, taken = data ? (data.taken || []).filter(function(t){ return t.datum === dk && !t.gedaan; }).length : 0;
@@ -1961,7 +1969,17 @@ function tik(){
   if (data && !donker) tekenBoven();
   if (n.getHours() === 4 && n.getMinutes() < 1 && !demo) location.reload();
 }
-$('nacht').onclick = function(){ wakkerTot = Date.now() + 2 * 60 * 1000; tik(); };
+$('nacht').onclick = function(){ wakkerTot = Date.now() + 2 * 60 * 1000; laatstActief = Date.now(); tik(); };
+// De tik die het gedimde scherm wakker maakt, komt op de dimlaag terecht en raakt dus geen knop eronder.
+function wakker(){ laatstActief = Date.now(); $('dim').className = 'dim'; }
+function gedimd(){ return $('dim').className !== 'dim'; }
+$('dim').onclick = wakker;
+['pointerdown', 'touchstart', 'wheel'].forEach(function(soort){
+  document.addEventListener(soort, function(){ if (!gedimd()) laatstActief = Date.now(); }, true);
+});
+['keydown', 'mousemove'].forEach(function(soort){
+  document.addEventListener(soort, function(){ if (gedimd()) wakker(); else laatstActief = Date.now(); }, true);
+});
 var vorigeDag = sleutel(vandaag());
 setInterval(function(){ tik(); var d = sleutel(vandaag()); if (d !== vorigeDag){ vorigeDag = d; teken(); } }, 15000);
 setInterval(laad, 2 * 60 * 1000);
