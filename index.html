@@ -242,6 +242,11 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
 .acties button{margin:6px 0 0 10px}
 .fout{color:#8A2D17;font-size:14px;margin-top:10px;min-height:1em}
 .hulp{font-size:14px;color:var(--gedempt);margin-top:6px}
+.nw-datum{font-weight:700;font-size:15px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(31,51,60,.12)}
+.nw-datum.eerste{margin-top:6px;padding-top:0;border-top:0}
+.nw-kop{font-weight:600;font-size:14px;margin-top:12px}
+.nw-lijst{margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--gedempt)}
+.nw-lijst li{margin-top:3px}
 .detail dt{color:var(--gedempt);font-size:14px;margin-top:14px}.detail dd{margin:2px 0 0;font-size:17px}
 .detail .notitie{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5;max-height:45vh;overflow:auto}
 .detail a,.pnl a{color:var(--link)}
@@ -473,6 +478,14 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
   </div>
 </div>
 
+<div class="ov" id="ovNieuws" role="dialog" aria-modal="true" aria-labelledby="tNieuws">
+  <div class="pnl" style="max-width:640px">
+    <h3 id="tNieuws">Wat is er nieuw</h3>
+    <div id="nwLijst"></div>
+    <div class="acties"><button class="btn" type="button" id="nwSluit">Sluiten</button></div>
+  </div>
+</div>
+
 <div class="ov" id="ovOpties" role="dialog" aria-modal="true" aria-labelledby="tOpties">
   <div class="pnl" style="max-width:640px">
     <h3 id="tOpties">Modules</h3>
@@ -548,6 +561,11 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
     <div class="lbl">Modules</div>
     <div class="hulp">Bepaal zelf welke onderdelen het scherm laat zien, zoals het weer, de tas-check, de agendaweergaven en de nachtstand.</div>
     <button class="btn2" type="button" id="kModules" style="margin-top:10px">Modules aan of uit zetten</button>
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">
+    <div class="lbl">Wat is er nieuw</div>
+    <div class="hulp">Overzicht van alles wat aan het scherm is toegevoegd of veranderd.</div>
+    <button class="btn2" type="button" id="kNieuws" style="margin-top:10px">Changelog bekijken</button>
+    </div>
     <div id="kAgendaBlok" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">
     <div class="lbl">Agenda's</div>
     <div class="hulp">Koppel een Microsoft-agenda of een externe app zoals Social Schools. Afspraken daaruit verschijnen vanzelf op het scherm. Hiervoor is de beheercode nodig.</div>
@@ -1400,7 +1418,7 @@ document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape' && e.keyCode !== 27) return;
   if ($('sideExtra').className.indexOf('open') >= 0){ menu(false); return; }
   if ($('ovAgendas').className.indexOf('open') >= 0){ sluitAgendas(); return; }
-  var ovs = ['ovNieuw', 'ovDetail', 'ovAfspraak', 'ovDagen', 'ovKoppel', 'ovOpties', 'ovVak'];
+  var ovs = ['ovNieuw', 'ovDetail', 'ovAfspraak', 'ovDagen', 'ovKoppel', 'ovOpties', 'ovVak', 'ovNieuws'];
   for (var i = 0; i < ovs.length; i++) if ($(ovs[i]).className.indexOf('open') >= 0) sluit(ovs[i]);
 });
 
@@ -1805,6 +1823,33 @@ $('kModules').onclick = function(){
   $('oFout').textContent = ''; $('oZoek').value = ''; tekenModules(); toonOpties('lijst'); $('ovOpties').className = 'ov open';
 };
 $('oZoek').oninput = tekenModules;
+
+/* ---------- Changelog (Instellingen → Wat is er nieuw) ---------- */
+// Nieuwste bovenaan. Bij elke wijziging aan het scherm komt hier een regel bij.
+var CHANGELOG = [
+  ['22 december 2026', [
+    ['Overzicht', ['Belangrijke afspraken en taken staan altijd bovenaan de dag, in Vandaag, Morgen en Komende dagen.', 'Deze changelog staat nu in de app, onder Instellingen.']],
+    ['Scherm en nacht', ['Dimmen: het scherm wordt donkerder als het een tijd niet is aangeraakt; één tik maakt het weer helder. Aantal minuten en sterkte zijn instelbaar.', 'De nachtstand is helemaal zwart, zonder klok of tekst. De tijden blijven instelbaar.', 'Het scherm is als app te installeren en opent dan op volledig scherm.']],
+    ['Modules', ['De modules staan op alfabet.', 'Zoekveld boven de lijst, dat op naam en omschrijving zoekt.']],
+    ['Koppelen', ['Koppelen met een korte code van 6 tekens: een gekoppeld apparaat maakt de code, het nieuwe apparaat tikt hem in. De code is 10 minuten geldig en werkt één keer.', 'Opgelost: het koppelvenster sprong tijdens het invullen terug naar het startscherm.']]
+  ]],
+  ['21 december 2026', [
+    ['Belangrijk', ['Taken en afspraken zijn als belangrijk te markeren en knipperen dan rood, tot de taak is afgevinkt of de afspraak voorbij is.', 'Bij een nieuwe afspraak kun je direct Normaal of Belangrijk kiezen.', 'In de maandweergave staan belangrijke punten altijd bovenaan de dag; past het niet, dan wordt "+ meer" rood.']],
+    ['Modules', ['Nieuw venster Modules: elk onderdeel is los aan of uit te zetten, voor alle schermen van het huishouden.', 'Nu en straks: regel bovenaan met het eerstvolgende punt en de resterende tijd.', 'Tas-check: afvinklijstje per weekdag met wat er mee moet.', 'Weer: temperatuur en regenkans bij de klok, na het kiezen van een plaats.', 'Nachtstand met instelbare tijden.', 'Dagen in de agenda: band op de dagen dat de kinderen er zijn.', 'Eén regel typen: "morgen 15:30 tandarts" wordt herkend als dag, tijd en persoon.', 'Snelknoppen: vaste taken met één tik op vandaag of morgen.', 'Herhalende taken: elke week, elke werkdag of elke dag.', 'Tik op een leeg vak in de agenda om daar een taak of afspraak toe te voegen.', 'Telefoon: invoeren staat bovenaan, plus een knop om de koppel-link te kopiëren.']],
+    ['Agenda en taken', ['Agendaweergaven Dag, Werkweek, Week en Maand naast het overzicht.', 'Gekoppelde agenda\'s bewaren ook de afgelopen 35 dagen.', 'Een taak kan een tijd krijgen; die staat in het overzicht en als blok in de agenda.']],
+    ['Agenda\'s koppelen', ['Microsoft-agenda\'s en externe apps toevoegen via een abonneerlink, beveiligd met de beheercode.', 'Elke agenda heeft een eigen naam en kleur, achteraf te wijzigen.', 'Opgelost: "Iedereen" was na uitklikken niet meer te kiezen.']],
+    ['Basis', ['Vaste dagen, met de mogelijkheid om per datum te ruilen.', 'Schoolberichten komen uit Social Schools.', 'Het scherm staat online en is op elk apparaat te openen.']]
+  ]]
+];
+function tekenNieuws(){
+  $('nwLijst').innerHTML = CHANGELOG.map(function(dag, i){
+    return '<div class="nw-datum' + (i ? '' : ' eerste') + '">' + esc(dag[0]) + '</div>' + dag[1].map(function(groep){
+      return '<div class="nw-kop">' + esc(groep[0]) + '</div><ul class="nw-lijst">' + groep[1].map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
+    }).join('');
+  }).join('');
+}
+$('kNieuws').onclick = function(){ sluit('ovKoppel'); tekenNieuws(); $('ovNieuws').className = 'ov open'; $('ovNieuws').querySelector('.pnl').scrollTop = 0; };
+$('nwSluit').onclick = function(){ sluit('ovNieuws'); if (!data) laad(); };
 $('oKlaar').onclick = function(){ sluit('ovOpties'); };
 $('ovOpties').addEventListener('click', function(e){ if (e.target.getAttribute && e.target.getAttribute('data-terug')){ tekenModules(); toonOpties('lijst'); } });
 $('oLijst').onclick = function(e){
