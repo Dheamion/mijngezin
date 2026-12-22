@@ -767,7 +767,11 @@ function dagItems(dk, inclLaat){
   afs.sort(function(x, y){ return (x.hele_dag ? 0 : 1) - (y.hele_dag ? 0 : 1) || ts(x.start) - ts(y.start); });
   var tk = (data.taken || []).filter(function(t){ return t.datum === dk || (inclLaat && t.datum && t.datum < dk && !t.gedaan); });
   tk.sort(function(x, y){ return (x.gedaan ? 1 : 0) - (y.gedaan ? 1 : 0) || String(x.datum).localeCompare(String(y.datum)) || String(x.tijd || '99').localeCompare(String(y.tijd || '99')); });
-  return afs.map(rijAfspraak).join('') + tk.map(function(t){ return rijTaak(t); }).join('');
+  // Belangrijke afspraken en open belangrijke taken staan altijd bovenaan de dag; daarna de rest in de gewone volgorde.
+  var eerst = '', daarna = '';
+  afs.forEach(function(a){ if (isBel(a)) eerst += rijAfspraak(a); else daarna += rijAfspraak(a); });
+  tk.forEach(function(t){ if (isBel(t) && !t.gedaan) eerst += rijTaak(t); else daarna += rijTaak(t); });
+  return eerst + daarna;
 }
 function kop(titel, sub){ return esc(titel) + '<small>' + esc(sub) + '</small>'; }
 function dagTekst(d){ return DAGEN[d.getDay()] + ' ' + d.getDate() + ' ' + MAANDEN[d.getMonth()]; }
