@@ -256,6 +256,8 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
 /* Dimstand: donkere laag over het scherm zolang niemand het aanraakt; één tik haalt hem weg */
 .dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.5s;z-index:39}
 .dim.aan{opacity:.6;pointer-events:auto}
+/* Nachtstand is volledig zwart, zonder klok of tekst */
+.nacht{background:#000}.nacht-klok,.nacht-tekst{display:none}
 @media (prefers-reduced-motion:reduce){.nacht,.dim{transition:none}}
 @media (prefers-reduced-transparency:reduce){
   .glas-donker,.side .wk{background:#24434F}.glas-melk,.pnl{background:#F6EEDB}.voorstel{background:#EFD28A}
@@ -476,6 +478,7 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
     <h3 id="tOpties">Modules</h3>
     <div id="oLijstBlok">
       <div class="hulp">Zet aan wat je wilt gebruiken en uit wat je niet nodig hebt. De keuze geldt voor alle schermen van dit huishouden.</div>
+      <input type="search" id="oZoek" placeholder="Zoek een module…" autocomplete="off" spellcheck="false" aria-label="Zoek een module" style="margin-top:12px">
       <div id="oLijst" style="margin-top:12px"></div>
       <div class="fout" id="oFout"></div>
       <div class="acties"><button class="btn" type="button" id="oKlaar">Klaar</button></div>
@@ -503,10 +506,19 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
       <div class="acties"><button class="btn2" type="button" data-terug="1">Terug</button><button class="btn2" type="button" id="weWis">Plaats wissen</button><button class="btn" type="submit">Zoeken</button></div>
     </form>
     <form id="fNacht" autocomplete="off" hidden>
-      <div class="hulp"><b>Nachtstand</b><br>Tussen deze tijden wordt het scherm donker en toont het alleen de klok en het eerste punt van de volgende dag. Eén tik maakt het scherm twee minuten wakker.</div>
-      <label>Donker van – tot</label>
+      <div class="hulp"><b>Nachtstand</b><br>Tussen deze tijden is het scherm helemaal zwart. Eén tik maakt het scherm twee minuten wakker.</div>
+      <label>Zwart van – tot</label>
       <div class="tijden"><input type="time" id="naVan" aria-label="Van"><span>tot</span><input type="time" id="naTot" aria-label="Tot"></div>
       <div class="fout" id="naFout"></div>
+      <div class="acties"><button class="btn2" type="button" data-terug="1">Terug</button><button class="btn" type="submit">Opslaan</button></div>
+    </form>
+    <form id="fDim" autocomplete="off" hidden>
+      <div class="hulp"><b>Dimmen</b><br>Het scherm wordt donkerder als het een tijd niet is aangeraakt. Eén tik maakt het weer helder.</div>
+      <label for="diNa">Dimmen na hoeveel minuten zonder aanraking</label>
+      <input type="number" id="diNa" min="1" max="120" step="1" inputmode="numeric">
+      <label>Hoe donker</label>
+      <div class="keus" id="kDiSterkte"><button type="button" data-st="40">Licht</button><button type="button" data-st="60">Normaal</button><button type="button" data-st="80">Donker</button></div>
+      <div class="fout" id="diFout"></div>
       <div class="acties"><button class="btn2" type="button" data-terug="1">Terug</button><button class="btn" type="submit">Opslaan</button></div>
     </form>
     <div id="oHerhaalBlok" hidden>
@@ -1463,8 +1475,8 @@ var MODULES = [
   ['nustraks', 'Nu en straks', 'Grote regel bovenaan met het eerstvolgende punt en hoe lang het nog duurt.'],
   ['tas', 'Tas-check', 'Per weekdag een afvinklijstje met spullen die mee moeten.'],
   ['weer', 'Weer', 'Temperatuur en regenkans bij de klok. Kies eerst een plaats.'],
-  ['nacht', 'Nachtstand', 'Scherm \'s nachts donker, met alleen de klok en het eerste punt van de volgende dag.'],
-  ['dimmen', 'Dimmen', 'Scherm wordt donkerder als het twee minuten niet is aangeraakt; één tik maakt het weer helder. Alleen op tablet en pc.'],
+  ['nacht', 'Nachtstand', 'Scherm \'s nachts helemaal zwart. De tijden stel je zelf in.'],
+  ['dimmen', 'Dimmen', 'Scherm wordt donkerder als het een tijd niet is aangeraakt; één tik maakt het weer helder. Alleen op tablet en pc.'],
   ['snelregel', 'Eén regel typen', 'Typ "morgen 15:30 tandarts" en de dag, tijd en persoon worden herkend.'],
   ['snelknoppen', 'Snelknoppen', 'Taken die je vaak toevoegt met één tik.'],
   ['herhalen', 'Herhalende taken', 'Taken die elke week vanzelf terugkomen.'],
@@ -1477,7 +1489,7 @@ var MODULES = [
   ['agendas', 'Agenda\'s koppelen', 'Outlook, Gmail, Social Schools en andere agenda\'s toevoegen in Instellingen.'],
   ['telefoon', 'Telefoonweergave', 'Op een telefoon staat snel invoeren bovenaan.']
 ];
-var MODINSTEL = {tas: 'tas', snelknoppen: 'snelk', weer: 'weer', nacht: 'nacht', herhalen: 'herhaal'};
+var MODINSTEL = {tas: 'tas', snelknoppen: 'snelk', weer: 'weer', nacht: 'nacht', dimmen: 'dim', herhalen: 'herhaal'};
 function demoOpties(){ return {tas: {'1': ['Gymtas', 'Fruit'], '2': ['Fruit'], '3': ['Fruit', 'Bibliotheekboek'], '4': ['Fruit'], '5': ['Zwemspullen', 'Fruit']}}; }
 var opties = demoOpties();
 if (!demo){ try { opties = JSON.parse(localStorage.getItem(OPTIES)) || {}; } catch (e) { opties = {}; } }
@@ -1747,10 +1759,31 @@ function laadWeer(){
 }
 
 /* ---------- Venster Modules ---------- */
-var OPTIEDELEN = {lijst: 'oLijstBlok', tas: 'fTas', snelk: 'fSnelk', weer: 'fWeer', nacht: 'fNacht', herhaal: 'oHerhaalBlok', herhaalform: 'fHerhaal'};
+var OPTIEDELEN = {lijst: 'oLijstBlok', tas: 'fTas', snelk: 'fSnelk', weer: 'fWeer', nacht: 'fNacht', dim: 'fDim', herhaal: 'oHerhaalBlok', herhaalform: 'fHerhaal'};
 function toonOpties(deel){ for (var k in OPTIEDELEN) if (OPTIEDELEN.hasOwnProperty(k)) $(OPTIEDELEN[k]).hidden = k !== deel; }
+// Dimmen: na hoeveel minuten en hoe donker (percentage). Standaard 2 minuten en 60%.
+function dimInstel(){
+  var d = isObject(opties.dim) ? opties.dim : {}, na = Math.round(+d.na), st = +d.sterkte;
+  return {na: na >= 1 && na <= 120 ? na : 2, sterkte: st === 40 || st === 80 ? st : 60};
+}
+function tekenDimSterkte(st){
+  var b = $('kDiSterkte').children;
+  for (var i = 0; i < b.length; i++){ var aan = +b[i].getAttribute('data-st') === st; b[i].className = aan ? 'aan' : ''; b[i].setAttribute('aria-pressed', aan); }
+}
+$('kDiSterkte').onclick = function(e){ var st = e.target.getAttribute && e.target.getAttribute('data-st'); if (st) tekenDimSterkte(+st); };
+$('fDim').onsubmit = function(e){
+  e.preventDefault();
+  var na = Math.round(+$('diNa').value), gekozen = $('kDiSterkte').querySelector('.aan');
+  if (!(na >= 1 && na <= 120)){ $('diFout').textContent = 'Vul een aantal minuten in tussen 1 en 120.'; return; }
+  opties.dim = {na: na, sterkte: gekozen ? +gekozen.getAttribute('data-st') : 60};
+  bewaarEnToon('diFout', function(){ tekenModules(); toonOpties('lijst'); });
+};
+// De modules staan op alfabet; het zoekveld filtert op naam en omschrijving.
 function tekenModules(){
-  $('oLijst').innerHTML = MODULES.map(function(m){
+  var zoek = $('oZoek').value.replace(/^\s+|\s+$/g, '').toLowerCase();
+  var lijst = MODULES.slice().sort(function(a, b){ return a[1].localeCompare(b[1], 'nl'); })
+    .filter(function(m){ return !zoek || (m[1] + ' ' + m[2]).toLowerCase().indexOf(zoek) >= 0; });
+  $('oLijst').innerHTML = !lijst.length ? '<div class="hulp">Geen module gevonden voor deze zoekterm.</div>' : lijst.map(function(m){
     var aan = mod(m[0]), inst = MODINSTEL[m[0]];
     return '<div class="dagrij"><div class="dn">' + esc(m[1]) + '<small style="color:var(--gedempt)">' + esc(m[2]) + '</small></div>' +
       (inst ? '<button type="button" class="btn2" style="margin:0 0 0 8px;flex:none;min-height:40px" data-instel="' + inst + '">Instellen</button>' : '') +
@@ -1765,8 +1798,9 @@ function bewaarEnToon(foutId, klaar){
 $('kModules').onclick = function(){
   sluit('ovKoppel');
   if (!data){ melding('Modules instellen kan pas als het scherm gekoppeld is of het voorbeeld open staat.'); return; }
-  $('oFout').textContent = ''; tekenModules(); toonOpties('lijst'); $('ovOpties').className = 'ov open';
+  $('oFout').textContent = ''; $('oZoek').value = ''; tekenModules(); toonOpties('lijst'); $('ovOpties').className = 'ov open';
 };
+$('oZoek').oninput = tekenModules;
 $('oKlaar').onclick = function(){ sluit('ovOpties'); };
 $('ovOpties').addEventListener('click', function(e){ if (e.target.getAttribute && e.target.getAttribute('data-terug')){ tekenModules(); toonOpties('lijst'); } });
 $('oLijst').onclick = function(e){
@@ -1781,6 +1815,7 @@ $('oLijst').onclick = function(e){
   else if (inst === 'snelk'){ $('skTekst').value = snelLijst().join('\n'); $('skFout').textContent = ''; toonOpties('snelk'); }
   else if (inst === 'weer') openWeer();
   else if (inst === 'nacht'){ var nt = isObject(opties.nacht) ? opties.nacht : {}; $('naVan').value = /^\d{2}:\d{2}$/.test(nt.van || '') ? nt.van : '22:00'; $('naTot').value = /^\d{2}:\d{2}$/.test(nt.tot || '') ? nt.tot : '06:30'; $('naFout').textContent = ''; toonOpties('nacht'); }
+  else if (inst === 'dim'){ var di = dimInstel(); $('diNa').value = di.na; tekenDimSterkte(di.sterkte); $('diFout').textContent = ''; toonOpties('dim'); }
   else if (inst === 'herhaal') openHerhaal();
 };
 /* Tas-check instellen */
@@ -1944,7 +1979,7 @@ $('kKopieer').onclick = function(){
 };
 
 /* Klok, verversen, nachtstand */
-var wakkerTot = 0, laatstActief = Date.now(), DIM_NA = 2 * 60 * 1000;
+var wakkerTot = 0, laatstActief = Date.now();
 function minuten(s, standaard){ var m = /^(\d{2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : standaard; }
 function tik(){
   var n = new Date();
@@ -1957,8 +1992,9 @@ function tik(){
   var donker = mod('nacht') && inNacht && Date.now() > wakkerTot;
   $('nacht').className = 'nacht' + (donker ? ' aan' : '');
   // Dimstand: overdag donkerder zolang niemand het scherm aanraakt. Niet op een telefoon en niet tijdens de nachtstand.
-  var dimAan = mod('dimmen') && !donker && window.innerWidth > 700 && Date.now() - laatstActief >= DIM_NA;
-  $('dim').className = 'dim' + (dimAan ? ' aan' : '');
+  var di = dimInstel();
+  var dimAan = mod('dimmen') && !donker && window.innerWidth > 700 && Date.now() - laatstActief >= di.na * 60 * 1000;
+  $('dim').className = 'dim' + (dimAan ? ' aan' : ''); $('dim').style.opacity = dimAan ? di.sterkte / 100 : '';
   if (donker){
     var avond = van > tot && min >= van, dag = plusDagen(vandaag(), avond ? 1 : 0), dk = sleutel(dag);
     var eerst = data ? metTijd(dk)[0] : null, taken = data ? (data.taken || []).filter(function(t){ return t.datum === dk && !t.gedaan; }).length : 0;
@@ -1971,7 +2007,7 @@ function tik(){
 }
 $('nacht').onclick = function(){ wakkerTot = Date.now() + 2 * 60 * 1000; laatstActief = Date.now(); tik(); };
 // De tik die het gedimde scherm wakker maakt, komt op de dimlaag terecht en raakt dus geen knop eronder.
-function wakker(){ laatstActief = Date.now(); $('dim').className = 'dim'; }
+function wakker(){ laatstActief = Date.now(); $('dim').className = 'dim'; $('dim').style.opacity = ''; }
 function gedimd(){ return $('dim').className !== 'dim'; }
 $('dim').onclick = wakker;
 ['pointerdown', 'touchstart', 'wheel'].forEach(function(soort){
