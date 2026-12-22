@@ -184,6 +184,8 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .mnd-dag.buiten{opacity:.5}
 .mnd-dag.nu{background:rgba(42,157,143,.13)}
 .mnd-meer{display:block;border:0;background:none;font-size:12px;color:var(--gedempt);padding:0 6px;font-weight:600}
+.kcode{font-size:34px;font-weight:700;letter-spacing:.18em;font-family:ui-monospace,Consolas,monospace;color:var(--inkt,#1F333C);margin:8px 0 6px}
+input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace}
 .mnd-meer.rood{background:#D62828;color:#fff;border-radius:7px;padding:1px 6px}
 @media screen and (max-width:700px){.agenda{height:75vh}.bar-nav{margin-left:0}.ag-goot{width:40px}}
 
@@ -534,6 +536,12 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <div class="hulp">Koppel een Microsoft-agenda of een externe app zoals Social Schools. Afspraken daaruit verschijnen vanzelf op het scherm. Hiervoor is de beheercode nodig.</div>
     <button class="btn2" type="button" id="kAgendas" style="margin-top:10px">Agenda's beheren</button>
     </div>
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">
+    <div class="lbl">Ander apparaat koppelen</div>
+    <div class="hulp">Maak hier een koppelcode en tik die in op de tablet of telefoon die je wilt koppelen. De code is 10 minuten geldig en werkt één keer.</div>
+    <button class="btn2" type="button" id="kCodeMaak" style="margin-top:10px">Koppelcode maken</button>
+    <div class="hulp" id="kCodeUit"></div>
+    </div>
     <div id="kTelBlok" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">
     <div class="lbl">Op je telefoon</div>
     <div class="hulp">Open de koppel-link op je telefoon om onderweg taken toe te voegen; invoeren staat daar bovenaan. De link geeft toegang tot dit scherm: deel hem alleen met gezinsleden.</div>
@@ -541,7 +549,11 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <div class="hulp" id="kKopieerUit"></div>
     </div>
     <div class="lbl" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(31,51,60,.12)">Scherm koppelen</div>
-    <div class="hulp">Makkelijkst: scan met de camera een QR-code van koppelen.html, of plak hieronder de koppel-link. Handmatig kan ook: project-URL en publishable key staan in Supabase onder Project Settings → API Keys. Het scherm-token vraag je op met: select token from schermen; Ze worden alleen op dit apparaat bewaard.</div>
+    <label for="kCode">Koppelcode <span style="color:var(--gedempt)">(van een apparaat dat al gekoppeld is)</span></label>
+    <input type="text" id="kCode" class="kcode-in" maxlength="7" placeholder="ABC DEF" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    <button class="btn2" type="button" id="kCodeKoppel" style="margin-top:10px">Koppelen met code</button>
+    <div class="fout" id="kCodeFout"></div>
+    <div class="hulp" style="margin-top:14px">Zonder code: scan met de camera een QR-code van koppelen.html, of plak hieronder de koppel-link. Handmatig kan ook: project-URL en publishable key staan in Supabase onder Project Settings → API Keys. Het scherm-token vraag je op met: select token from schermen; Ze worden alleen op dit apparaat bewaard.</div>
     <label for="kLink">Koppel-link plakken <span style="color:var(--gedempt)">(vult de velden hieronder)</span></label>
     <input type="text" id="kLink" placeholder="https://…#koppel=…" autocapitalize="off" spellcheck="false">
     <label for="kUrl">Supabase-projecturl</label>
@@ -559,7 +571,13 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   <div class="pnl">
     <h3 id="tStart">Nog niet gekoppeld</h3>
     <p style="margin:0;color:var(--gedempt)">Dit scherm laat pas gegevens zien als het met een scherm-token is gekoppeld aan een huishouden. Zonder koppeling is hier niets van iemand te zien.</p>
-    <div class="acties"><button class="btn2" type="button" id="sVoorbeeld">Voorbeeld bekijken</button><button class="btn" type="button" id="sKoppel">Koppelen</button></div>
+    <form id="fStartCode" autocomplete="off">
+      <label for="sCode">Koppelcode <span style="color:var(--gedempt)">(maak je op een gekoppeld apparaat: Instellingen → Koppelcode maken)</span></label>
+      <input type="text" id="sCode" class="kcode-in" maxlength="7" placeholder="ABC DEF" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <div class="fout" id="sFout"></div>
+      <div class="acties"><button class="btn" type="submit">Koppelen met code</button></div>
+    </form>
+    <div class="acties"><button class="btn2" type="button" id="sVoorbeeld">Voorbeeld bekijken</button><button class="btn2" type="button" id="sKoppel">Anders koppelen</button></div>
   </div>
 </div>
 
@@ -655,9 +673,10 @@ function headersVoor(key){
   if (key.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + key;
   return h;
 }
-function rpc(naam, args){
-  var url = koppeling.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + naam;
-  return fetch(url, {method: 'POST', headers: headersVoor(koppeling.key), body: JSON.stringify(args)})
+function rpc(naam, args, k){
+  k = k || koppeling;
+  var url = k.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + naam;
+  return fetch(url, {method: 'POST', headers: headersVoor(k.key), body: JSON.stringify(args)})
     .then(function(r){
       return r.text().then(function(t){
         var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
@@ -1372,7 +1391,41 @@ $('btnKoppel').onclick = function(){
   menu(false);
   var k = koppeling || {};
   $('kUrl').value = k.url || ''; $('kKey').value = k.key || ''; $('kTok').value = k.token || ''; $('kFout').textContent = ''; $('kLink').value = '';
+  $('kCode').value = ''; $('kCodeFout').textContent = ''; $('kCodeUit').textContent = '';
   $('ovKoppel').className = 'ov open';
+};
+
+/* Koppelen met een korte code (zie supabase/10-koppelcode.sql).
+   Een gekoppeld apparaat maakt de code; het nieuwe apparaat wisselt hem in voor de koppeling.
+   STANDAARD is de database waar dit scherm bij hoort. De publishable key is bedoeld om openbaar te zijn:
+   zonder scherm-token of geldige koppelcode geeft de database niets terug. Wie een eigen database
+   gebruikt, vult hier de eigen gegevens in (of vult bij Instellingen de project-URL en key in). */
+var STANDAARD = {url: 'https://tysipqpqienzzmwttnwz.supabase.co', key: 'sb_publishable_eEvWl_ZQ_tXIzL0Ut0w_OA_vPXr5zCO'};
+function koppelMetCode(invoer, fout){
+  var code = String(invoer || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+  if (code.length !== 6){ fout.textContent = 'Een koppelcode heeft 6 tekens.'; return; }
+  var k = {url: $('kUrl').value.replace(/\s/g, '') || STANDAARD.url, key: $('kKey').value.replace(/\s/g, '') || STANDAARD.key, token: ''};
+  fout.textContent = 'Code controleren…';
+  rpc('koppelcode_inwisselen', {p_code: code}, k).then(function(r){
+    if (!r || !r.ok || !r.token) throw new Error(r && r.reden ? r.reden : 'Deze code klopt niet of is verlopen.');
+    k.token = r.token;
+    return rpc('scherm_overzicht', {p_token: k.token, p_dagen: 8}, k);
+  }).then(function(d){
+    try { localStorage.setItem(OPSLAG, JSON.stringify(k)); } catch (err) {}
+    koppeling = k; demo = false; data = d; opties = {}; herhaalDag = ''; fout.textContent = '';
+    sluit('ovKoppel'); sluit('ovStart'); zetStatus('Gekoppeld'); melding(storingTekst(d.storingen)); pasModulesToe(); teken(); laad();
+  }).catch(function(err){ fout.textContent = 'Lukt niet: ' + err.message; });
+}
+$('kCodeKoppel').onclick = function(){ koppelMetCode($('kCode').value, $('kCodeFout')); };
+$('fStartCode').onsubmit = function(e){ e.preventDefault(); koppelMetCode($('sCode').value, $('sFout')); };
+$('kCodeMaak').onclick = function(){
+  var uit = $('kCodeUit');
+  if (demo || !koppeling){ uit.textContent = 'Dit kan pas als het scherm gekoppeld is.'; return; }
+  uit.textContent = 'Code maken…';
+  rpc('scherm_koppelcode_maken', {p_token: koppeling.token}).then(function(c){
+    c = String(c || '');
+    uit.innerHTML = '<div class="kcode">' + esc(c.slice(0, 3) + ' ' + c.slice(3)) + '</div>Tik deze code in op het andere apparaat. Hij is 10 minuten geldig en werkt één keer.';
+  }).catch(function(err){ uit.textContent = 'Lukt niet: ' + err.message; });
 };
 $('kSluit').onclick = function(){ sluit('ovKoppel'); if (!data) laad(); };
 $('kLink').oninput = function(){
