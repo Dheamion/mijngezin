@@ -668,7 +668,8 @@ function rpc(naam, args){
 }
 function laad(){
   if (demo){
-    if (!voorbeeld){ zetStatus('Niet gekoppeld'); $('ovStart').className = 'ov open'; return Promise.resolve(); }
+    // Niet over het koppelvenster heen springen terwijl iemand daar aan het invullen is.
+    if (!voorbeeld){ zetStatus('Niet gekoppeld'); if ($('ovKoppel').className.indexOf('open') < 0) $('ovStart').className = 'ov open'; return Promise.resolve(); }
     if (!data) data = demoData(); zetStatus('Voorbeeldgegevens'); pasModulesToe(); teken(); tik(); return Promise.resolve();
   }
   if (bezig) return Promise.resolve();
