@@ -43,7 +43,7 @@ body{margin:0;color:var(--tekst);font:16px/1.45 Figtree,system-ui,-apple-system,
   background:radial-gradient(120% 80% at 100% 0%,rgba(42,157,143,.55),rgba(42,157,143,0) 55%),
              radial-gradient(90% 70% at 0% 100%,rgba(42,157,143,.32),rgba(42,157,143,0) 55%),
              linear-gradient(160deg,#2C5362,#1E3944) #24434F;
-  min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+  min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-appearance:none;appearance:none}
 :focus-visible{outline:2px solid var(--groen);outline-offset:2px}
@@ -55,7 +55,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .glas-melk{background:var(--glas-melk);border:1px solid var(--rand-melk);color:var(--tekst);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),var(--schaduw)}
 
-.app{display:grid;grid-template-columns:300px minmax(0,1fr);height:100vh;padding:16px 16px 16px 0}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);height:var(--sh,100vh);padding:16px 16px 16px 0}
 
 /* Zijbalk (losse glasstrook) */
 .side{margin:0 0 0 16px;border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column;overflow:auto;position:relative}
@@ -96,7 +96,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .gear{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:var(--creme);padding:0 16px;font-size:14px;font-weight:600}
 
 /* Werkruimte */
-.main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 0 0 16px;height:calc(100vh - 32px);overflow:hidden}
+.main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 0 0 16px;height:calc(var(--sh,100vh) - 32px);overflow:hidden}
 .melding{border-radius:18px;padding:11px 16px;margin-bottom:14px;font-size:15px}
 .voorstel{background:var(--glas-geel);border:1px solid rgba(255,255,255,.6);color:var(--tekst);border-radius:var(--r);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--schaduw)}
@@ -280,7 +280,7 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
 
 /* T/m 1100 px (o.a. iPad 9e gen. liggend 1080×810 en staand 810×1080): bovenbalk met uitschuifmenu */
 @media screen and (max-width:1100px){
-  .app{display:flex;flex-direction:column;height:100vh;padding:12px}
+  .app{display:flex;flex-direction:column;height:var(--sh,100vh);padding:12px}
   .side{margin:0;flex-direction:row;align-items:center;padding:10px 12px 10px 20px;border-radius:24px;overflow:visible;z-index:20;flex:none}
   .merk .label{display:none}
   .wm{font-size:26px;margin:0}
@@ -1832,7 +1832,7 @@ $('oZoek').oninput = tekenModules;
 // Nieuwste bovenaan. Bij elke wijziging aan het scherm komt hier een regel bij.
 var CHANGELOG = [
   ['23 december 2026', [
-    ['Scherm', ['Opgelost: de lijsten Vandaag, Morgen en Komende dagen konden ook naar links en rechts schuiven. Ze schuiven nu alleen nog op en neer.', 'Het scherm dimt niet meer terwijl je aan het scrollen of vegen bent.', 'Een veeg over het gedimde scherm maakt het ook weer helder.']],
+    ['Scherm', ['Na verversen in de geïnstalleerde app past het scherm weer binnen beeld: de hoogte wordt nu zelf gemeten.', 'Opgelost: de lijsten Vandaag, Morgen en Komende dagen konden ook naar links en rechts schuiven. Ze schuiven nu alleen nog op en neer.', 'Het scherm dimt niet meer terwijl je aan het scrollen of vegen bent.', 'Een veeg over het gedimde scherm maakt het ook weer helder.']],
     ['Belangrijk', ['Staat op het apparaat "Beweging beperken" aan, dan knippert Belangrijk niet; het blok blijft wel rood.']],
     ['Koppelen', ['Duidelijke melding als je met een code wilt koppelen terwijl er geen database is ingesteld.']]
   ]],
@@ -2067,6 +2067,19 @@ $('nacht').onclick = function(){ wakkerTot = Date.now() + 2 * 60 * 1000; laatstA
 // De tik die het gedimde scherm wakker maakt, komt op de dimlaag terecht en raakt dus geen knop eronder.
 function wakker(){ laatstActief = Date.now(); $('dim').className = 'dim'; $('dim').style.opacity = ''; }
 function gedimd(){ return $('dim').className !== 'dim'; }
+// Schermhoogte: na verversen in de geïnstalleerde app (volledig scherm) geeft Android soms een
+// verkeerde 100vh door, waardoor de onderkant buiten beeld valt. Daarom meten we de echte hoogte zelf.
+function zetHoogte(){
+  var h = window.innerHeight;
+  if (window.visualViewport && window.visualViewport.height && window.visualViewport.scale === 1) h = Math.min(h, Math.round(window.visualViewport.height));
+  if (h > 0) document.documentElement.style.setProperty('--sh', h + 'px');
+}
+zetHoogte();
+['resize', 'orientationchange', 'pageshow', 'load', 'fullscreenchange'].forEach(function(soort){ window.addEventListener(soort, zetHoogte); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', zetHoogte);
+[300, 1000, 3000].forEach(function(ms){ setTimeout(zetHoogte, ms); });
+document.addEventListener('visibilitychange', zetHoogte);
+
 $('dim').onclick = wakker;
 // Ook een veeg (die geen klik wordt) maakt het gedimde scherm wakker.
 ['pointerdown', 'touchstart'].forEach(function(soort){ $('dim').addEventListener(soort, wakker); });
