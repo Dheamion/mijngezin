@@ -38,6 +38,7 @@
   color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{overflow-x:hidden}
 body{margin:0;color:var(--tekst);font:16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
   background:radial-gradient(120% 80% at 100% 0%,rgba(42,157,143,.55),rgba(42,157,143,0) 55%),
              radial-gradient(90% 70% at 0% 100%,rgba(42,157,143,.32),rgba(42,157,143,0) 55%),
@@ -109,7 +110,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .col{border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .col h2{margin:0;padding:18px 20px 10px;font-size:26px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
 .col h2 small{display:block;font-size:15px;color:var(--gedempt);font-weight:500;margin-top:2px;letter-spacing:0}
-.lijst{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 12px 12px;flex:1}
+.lijst{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:2px 12px 12px;flex:1}
 .dagkop{padding:12px 8px 4px;color:var(--gedempt)}
 .leeg{padding:14px 8px;color:var(--gedempt);font-size:16px}
 
@@ -118,7 +119,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   background:var(--glas-in-glas);border:1px solid rgba(255,255,255,.7);border-radius:16px;box-shadow:inset 0 1px 2px rgba(31,51,60,.06)}
 .it .t{width:58px;flex:none;font-weight:700;font-size:18px;padding-top:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .it .t.hd{font-weight:600;font-size:13px;color:var(--gedempt);padding-top:3px;white-space:normal;line-height:1.15}
-.it .b{flex:1}
+.it .b{flex:1;min-width:0}
 .it .ti{font-size:19px;font-weight:600;line-height:1.28;overflow-wrap:break-word;word-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .it .sub{font-size:14px;color:var(--gedempt);margin-top:3px}
 .it .sub>span{margin-right:10px;white-space:nowrap}
@@ -263,7 +264,9 @@ input.kcode-in{font-size:22px;letter-spacing:.14em;text-transform:uppercase;font
 .dim.aan{opacity:.6;pointer-events:auto}
 /* Nachtstand is volledig zwart, zonder klok of tekst */
 .nacht{background:#000}.nacht-klok,.nacht-tekst{display:none}
-@media (prefers-reduced-motion:reduce){.nacht,.dim{transition:none}}
+@media (prefers-reduced-motion:reduce){.nacht,.dim{transition:none}
+  /* Bij "Beweging beperken" knippert Belangrijk niet; het blijft wel rood gekleurd */
+  .it.belangrijk,.ev.belangrijk{-webkit-animation:none;animation:none}}
 @media (prefers-reduced-transparency:reduce){
   .glas-donker,.side .wk{background:#24434F}.glas-melk,.pnl{background:#F6EEDB}.voorstel{background:#EFD28A}
   .it{background:#FFFDF6}.pnl{-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -1828,6 +1831,11 @@ $('oZoek').oninput = tekenModules;
 /* ---------- Changelog (Instellingen → Wat is er nieuw) ---------- */
 // Nieuwste bovenaan. Bij elke wijziging aan het scherm komt hier een regel bij.
 var CHANGELOG = [
+  ['23 december 2026', [
+    ['Scherm', ['Opgelost: de lijsten Vandaag, Morgen en Komende dagen konden ook naar links en rechts schuiven. Ze schuiven nu alleen nog op en neer.', 'Het scherm dimt niet meer terwijl je aan het scrollen of vegen bent.', 'Een veeg over het gedimde scherm maakt het ook weer helder.']],
+    ['Belangrijk', ['Staat op het apparaat "Beweging beperken" aan, dan knippert Belangrijk niet; het blok blijft wel rood.']],
+    ['Koppelen', ['Duidelijke melding als je met een code wilt koppelen terwijl er geen database is ingesteld.']]
+  ]],
   ['22 december 2026', [
     ['Overzicht', ['Belangrijke afspraken en taken staan altijd bovenaan de dag, in Vandaag, Morgen en Komende dagen.', 'Deze changelog staat nu in de app, onder Instellingen.']],
     ['Scherm en nacht', ['Dimmen: het scherm wordt donkerder als het een tijd niet is aangeraakt; één tik maakt het weer helder. Aantal minuten en sterkte zijn instelbaar.', 'De nachtstand is helemaal zwart, zonder klok of tekst. De tijden blijven instelbaar.', 'Het scherm is als app te installeren en opent dan op volledig scherm.']],
@@ -2060,7 +2068,10 @@ $('nacht').onclick = function(){ wakkerTot = Date.now() + 2 * 60 * 1000; laatstA
 function wakker(){ laatstActief = Date.now(); $('dim').className = 'dim'; $('dim').style.opacity = ''; }
 function gedimd(){ return $('dim').className !== 'dim'; }
 $('dim').onclick = wakker;
-['pointerdown', 'touchstart', 'wheel'].forEach(function(soort){
+// Ook een veeg (die geen klik wordt) maakt het gedimde scherm wakker.
+['pointerdown', 'touchstart'].forEach(function(soort){ $('dim').addEventListener(soort, wakker); });
+// Aanraken, vegen en scrollen tellen als gebruik: zolang dat gebeurt, dimt het scherm niet.
+['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel', 'scroll'].forEach(function(soort){
   document.addEventListener(soort, function(){ if (!gedimd()) laatstActief = Date.now(); }, true);
 });
 ['keydown', 'mousemove'].forEach(function(soort){
