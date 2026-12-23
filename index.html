@@ -1445,6 +1445,7 @@ function koppelMetCode(invoer, fout){
   var code = String(invoer || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
   if (code.length !== 6){ fout.textContent = 'Een koppelcode heeft 6 tekens.'; return; }
   var k = {url: $('kUrl').value.replace(/\s/g, '') || STANDAARD.url, key: $('kKey').value.replace(/\s/g, '') || STANDAARD.key, token: ''};
+  if (!k.url || !k.key){ fout.textContent = 'Vul eerst bij Instellingen de Supabase-projecturl en de publishable key in.'; return; }
   fout.textContent = 'Code controleren…';
   rpc('koppelcode_inwisselen', {p_code: code}, k).then(function(r){
     if (!r || !r.ok || !r.token) throw new Error(r && r.reden ? r.reden : 'Deze code klopt niet of is verlopen.');
